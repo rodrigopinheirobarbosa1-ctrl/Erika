@@ -38,6 +38,8 @@ export const escreveProntuario = (p: Papel) => p === 'ADMIN'
 export const registraPagamentos = (p: Papel) => vePacientes(p)
 /** Resumo do mês, despesas e relatório do carnê-leão. */
 export const veFinanceiro = (p: Papel) => acessoTotal(p)
+/** Atividades internas (plano de trabalho do consultório). Não são dados clínicos. */
+export const veAtividades = (p: Papel) => acessoTotal(p) || p === 'ASSISTENTE'
 /** Histórico de acessos (cita nomes de pacientes). */
 export const veHistorico = (p: Papel) => acessoTotal(p)
 /** Tela de usuários. */

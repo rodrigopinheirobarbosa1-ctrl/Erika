@@ -7,6 +7,7 @@ import { hojeLocal, localParaUtc, somarDias, utcParaLocal } from '@/lib/horario'
 import { Aviso, Cabecalho, Cartao, Etiqueta, Indicador, LinkBotao, Vazio } from '@/components/ui'
 import { PAPEIS, vePacientes } from '@/lib/permissoes'
 import { LembretesAgora } from '@/components/mensagens'
+import { AtividadesDoDia } from '@/components/atividades-do-dia'
 
 export default async function Painel() {
   const usuario = await exigirUsuario()
@@ -50,6 +51,7 @@ export default async function Painel() {
       />
 
       <LembretesAgora />
+      <AtividadesDoDia usuarioId={usuario.id} />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Indicador titulo="Pedidos novos" valor={novos} detalhe="Ainda sem resposta" href="/sistema/pre-cadastros" />
         <Indicador titulo="Em contato" valor={emContato} href="/sistema/pre-cadastros" />

@@ -3,7 +3,9 @@ import { exigirUsuario } from '@/lib/auth'
 import { db } from '@/lib/db'
 import { Menu } from '@/components/menu'
 import { lembretesAgora } from '@/lib/mensagens-servidor'
-import { vePacientes } from '@/lib/permissoes'
+import { veAtividades, vePacientes } from '@/lib/permissoes'
+import { hojeLocal } from '@/lib/horario'
+import { lerData } from '@/lib/formatos'
 
 export const metadata: Metadata = { title: 'Consultório | Érika Dias', robots: { index: false, follow: false } }
 export const dynamic = 'force-dynamic'
@@ -13,10 +15,16 @@ export default async function LayoutRestrito({ children }: { children: React.Rea
   const usuario = await exigirUsuario()
   const novosPedidos = vePacientes(usuario.papel) ? await db.preCadastro.count({ where: { status: 'NOVO' } }) : 0
   const lembretes = vePacientes(usuario.papel) ? (await lembretesAgora()).length : 0
+  // Atividades minhas (ou sem responsável) atrasadas ou de hoje.
+  const atividades = veAtividades(usuario.papel)
+    ? await db.atividade.count({
+        where: { ativo: true, feitaEm: null, data: { lte: lerData(hojeLocal())! }, OR: [{ responsavelId: usuario.id }, { responsavelId: null }] },
+      })
+    : 0
 
   return (
     <div className="flex min-h-screen flex-col bg-stone-50 lg:flex-row">
-      <Menu usuario={usuario} novosPedidos={novosPedidos} lembretes={lembretes} />
+      <Menu usuario={usuario} novosPedidos={novosPedidos} lembretes={lembretes} atividades={atividades} />
       <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
     </div>
   )

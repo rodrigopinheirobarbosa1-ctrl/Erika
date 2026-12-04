@@ -48,6 +48,7 @@ model Usuario {
   ultimoAcesso DateTime?
   criadoEm     DateTime  @default(now())
   sessoes      Sessao[]
+  atividades   Atividade[]
 }
 
 /// O id é uma "impressão digital" (HMAC com SESSION_SECRET) do código que fica
@@ -427,4 +428,57 @@ model Configuracao {
   chave        String   @id
   valor        String
   atualizadoEm DateTime @updatedAt
+}
+
+// ----------------------------------------------------------------------------
+// ATIVIDADES INTERNAS (plano de trabalho do consultório — mesmo modelo do CEG)
+// ----------------------------------------------------------------------------
+// FRENTE = uma meta do plano (ex.: "Arrumar o Instagram"), quebrada em
+// ATIVIDADES pequenas e concretas, com responsável e data. A tela mostra o
+// que está atrasado, o que é de hoje e o que vem nos próximos dias.
+
+model Frente {
+  id           String      @id @default(cuid())
+  titulo       String
+  objetivo     String?
+  /// Dia (meia-noite UTC).
+  prazo        DateTime?
+  /// ATIVA | PAUSADA | CONCLUIDA
+  status       String      @default("ATIVA")
+  ordem        Int         @default(0)
+  atividades   Atividade[]
+  criadoEm     DateTime    @default(now())
+  atualizadoEm DateTime    @updatedAt
+}
+
+model Atividade {
+  id             String      @id @default(cuid())
+  frenteId       String?
+  frente         Frente?     @relation(fields: [frenteId], references: [id], onDelete: SetNull)
+  responsavelId  String?
+  responsavel    Usuario?    @relation(fields: [responsavelId], references: [id], onDelete: SetNull)
+  titulo         String
+  /// Como fazer: passo a passo, contatos, texto pronto.
+  detalhe        String?
+  /// Com início preenchido, é atividade "em andamento" até a data limite.
+  dataInicio     DateTime?
+  /// Data (ou data limite) — dia, meia-noite UTC.
+  data           DateTime?
+  feitaEm        DateTime?
+  feitaPorNome   String?
+  /// O que foi anotado ao concluir.
+  resultado      String?
+  /// Ao concluir, nasce uma cópia para daqui a N dias (ex.: revisão semanal = 7).
+  repetirDias    Int?
+  origemId       String?
+  /// "Próximo passo" criado a partir desta atividade.
+  desdobradaDeId String?
+  ordem          Int         @default(0)
+  ativo          Boolean     @default(true)
+  criadoPorNome  String
+  criadoEm       DateTime    @default(now())
+  atualizadoEm   DateTime    @updatedAt
+
+  @@index([responsavelId, feitaEm, data])
+  @@index([frenteId])
 }

@@ -4,13 +4,14 @@ import Image from 'next/image'
 import Link from '@/components/link'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
-import { PAPEIS, gereUsuarios, registraPagamentos, veAgenda, veHistorico, vePacientes, type Papel } from '@/lib/permissoes'
+import { PAPEIS, gereUsuarios, registraPagamentos, veAgenda, veAtividades, veHistorico, vePacientes, type Papel } from '@/lib/permissoes'
 
-type Item = { href: string; texto: string; pode?: (p: Papel) => boolean; contador?: 'pedidos' | 'lembretes' }
+type Item = { href: string; texto: string; pode?: (p: Papel) => boolean; contador?: 'pedidos' | 'lembretes' | 'atividades' }
 
 const ITENS: Item[] = [
   { href: '/sistema', texto: 'Painel' },
   { href: '/sistema/agenda', texto: 'Agenda', contador: 'lembretes', pode: veAgenda },
+  { href: '/sistema/atividades', texto: 'Atividades', contador: 'atividades', pode: veAtividades },
   { href: '/sistema/pre-cadastros', texto: 'Pedidos de contato', contador: 'pedidos', pode: vePacientes },
   { href: '/sistema/pacientes', texto: 'Pacientes', pode: vePacientes },
   { href: '/sistema/financeiro', texto: 'Financeiro', pode: registraPagamentos },
@@ -34,10 +35,12 @@ export function Menu({
   usuario,
   novosPedidos = 0,
   lembretes = 0,
+  atividades = 0,
 }: {
   usuario: { nome: string; papel: Papel }
   novosPedidos?: number
   lembretes?: number
+  atividades?: number
 }) {
   const caminho = usePathname()
   const [aberto, setAberto] = useState(false)
@@ -56,9 +59,9 @@ export function Menu({
               }`}
             >
               {item.texto}
-              {item.contador && (item.contador === 'pedidos' ? novosPedidos : lembretes) > 0 && (
+              {item.contador && { pedidos: novosPedidos, lembretes, atividades }[item.contador] > 0 && (
                 <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-semibold ${ativo(item.href) ? 'bg-white text-marca-700' : 'bg-amber-100 text-amber-800'}`}>
-                  {item.contador === 'pedidos' ? novosPedidos : lembretes}
+                  {{ pedidos: novosPedidos, lembretes, atividades }[item.contador]}
                 </span>
               )}
             </Link>
@@ -95,7 +98,7 @@ export function Menu({
           aria-expanded={aberto}
         >
           {aberto ? 'Fechar' : 'Menu'}
-          {!aberto && novosPedidos + lembretes > 0 && <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-amber-500" />}
+          {!aberto && novosPedidos + lembretes + atividades > 0 && <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-amber-500" />}
         </button>
       </div>
 

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { registraPagamentos, veFinanceiro, escreveProntuario, veAgenda, gereUsuarios, podeAtribuir, podeEditar, veClinico, veHistorico, vePacientes } from '../src/lib/permissoes'
+import { veAtividades, registraPagamentos, veFinanceiro, escreveProntuario, veAgenda, gereUsuarios, podeAtribuir, podeEditar, veClinico, veHistorico, vePacientes } from '../src/lib/permissoes'
 
 test('só a psicóloga vê textos clínicos', () => {
   assert.equal(veClinico('ADMIN'), true)
@@ -43,4 +43,11 @@ test('financeiro', () => {
   assert.equal(veFinanceiro('ASSISTENTE'), false)
   assert.equal(veFinanceiro('TOTAL'), true)
   assert.equal(registraPagamentos('SUPORTE'), false)
+})
+
+test('atividades internas', () => {
+  assert.equal(veAtividades('ADMIN'), true)
+  assert.equal(veAtividades('TOTAL'), true)
+  assert.equal(veAtividades('ASSISTENTE'), true)
+  assert.equal(veAtividades('SUPORTE'), false)
 })

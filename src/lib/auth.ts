@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation'
 import { createHmac, randomBytes } from 'node:crypto'
 import bcrypt from 'bcryptjs'
 import { db } from './db'
-import { gereUsuarios, veClinico, veFinanceiro, vePacientes, type Papel } from './permissoes'
+import { gereUsuarios, veAtividades, veClinico, veFinanceiro, vePacientes, type Papel } from './permissoes'
 
 // Mesmo modelo de login do Mathima.
 const COOKIE = 'erika_sessao'
@@ -173,6 +173,19 @@ export async function exigirFinanceiro(): Promise<UsuarioLogado> {
 export async function exigirFinanceiroAction(): Promise<UsuarioLogado> {
   const usuario = await exigirUsuarioAction()
   if (!veFinanceiro(usuario.papel)) throw new Error('Seu perfil não tem acesso ao financeiro.')
+  return usuario
+}
+
+/** Atividades internas (psicóloga, administrador do sistema e secretária). */
+export async function exigirAtividades(): Promise<UsuarioLogado> {
+  const usuario = await exigirUsuario()
+  if (!veAtividades(usuario.papel)) redirect('/sistema')
+  return usuario
+}
+
+export async function exigirAtividadesAction(): Promise<UsuarioLogado> {
+  const usuario = await exigirUsuarioAction()
+  if (!veAtividades(usuario.papel)) throw new Error('Seu perfil não tem acesso às atividades.')
   return usuario
 }
 

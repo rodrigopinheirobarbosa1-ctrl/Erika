@@ -43,6 +43,10 @@ dev: explicar passos em português, bem detalhados. Nada roda no computador dele
   Saúde v2.1, pergunta 24 (`src/lib/receita-saude.ts`, 16 campos, sem cabeçalho, ≤1000
   linhas, mesmo ano, ocupação 255). CPF da profissional fica na tabela `Configuracao`
   (nunca no código — repositório público).
+- Atividades internas (`Frente`/`Atividade`, mesmo modelo das tarefas do CEG): situação
+  por data em `src/lib/atividades.ts`; repetição cria a próxima ao concluir; "próximo
+  passo" = `desdobradaDeId`. Plano de 90 dias em `src/lib/plano-90-dias.ts`, importado
+  pelo botão (ids fixos `plano90-*`, não duplica). Psicóloga, TOTAL e secretária veem.
 - Enums do Prisma: usar os nomes (`'PRESENCIAL'`), valores em CENTAVOS, datas de calendário à meia-noite UTC.
 - O repositório é PÚBLICO: nunca commitar dados reais, documentos ou chaves.
 - Divulgação de psicólogo (CFP): sempre mostrar nome + CRP; não usar depoimentos de
