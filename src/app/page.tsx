@@ -49,7 +49,7 @@ const AREAS = [
     Icone: IconeMente,
     cor: 'bg-cacau text-white',
     texto:
-      'Ansiedade, tristeza, sobrecarga, autoestima e outras questões emocionais da vida adulta, dentro ou fora da maternidade.',
+      'Ansiedade, tristeza, sobrecarga, autoestima e outras questões emocionais da vida adulta, na maternidade e nas transições que a cercam.',
   },
 ]
 
@@ -71,8 +71,9 @@ const MODOS = [
     texto: 'Por videochamada, de onde você estiver, com o mesmo sigilo do atendimento presencial.',
   },
   {
-    titulo: 'Em domicílio',
-    texto: 'A psicóloga vai até você. Ideal no puerpério, quando sair de casa com o bebê é difícil.',
+    titulo: 'Atendimento domiciliar',
+    texto:
+      'A psicóloga vai até a sua casa. Ideal no puerpério, quando sair com o bebê é difícil — e é justamente quando o apoio emocional faz mais falta. Mesmo sigilo do consultório, mesma profissional, sem precisar trocar de terapeuta quando a fase muda.',
   },
 ]
 
@@ -86,7 +87,7 @@ function Secao({ id, children, className = '' }: { id: string; children: ReactNo
 
 export default function PaginaInicial() {
   return (
-    <>
+    <div className="site-publico">
       <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:px-4 focus:py-2">
         Pular para o conteúdo
       </a>
@@ -95,8 +96,8 @@ export default function PaginaInicial() {
       <main id="conteudo">
         {/* ---------------------------------------------------------- INÍCIO */}
         <section id="inicio" className="relative overflow-hidden bg-gradient-to-br from-blush via-creme to-blush/70">
-          <div className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-cacau/15" />
-          <div className="pointer-events-none absolute -right-16 top-10 h-80 w-80 rounded-full bg-nude/50" />
+          <div className="circulo-fino -bottom-24 -left-24 h-72 w-72" aria-hidden="true" />
+          <div className="circulo-fino -right-20 top-6 h-80 w-80" aria-hidden="true" />
 
           <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-4 pb-10 pt-10 sm:px-6 md:grid-cols-[1.2fr_1fr] md:pb-0 md:pt-16">
             <div className="md:pb-20">
@@ -104,8 +105,8 @@ export default function PaginaInicial() {
                 {site.nome} <span className="text-terracota/60">|</span> {site.profissao}
               </p>
               <div className="linha-fina mt-4" />
-              <h1 className="mt-6 font-serif text-[2.4rem] font-medium leading-[1.1] text-cacau sm:text-5xl lg:text-6xl">
-                Cuidar da sua saúde mental também é parte da jornada <em className="font-normal text-terracota-escuro">da maternidade.</em>
+              <h1 className="mt-6 font-serif text-[2.1rem] font-normal leading-[1.15] text-cacau sm:text-5xl lg:text-[3.4rem]">
+                Cuidar da sua saúde mental também é parte da jornada <strong className="font-bold text-terracota">da maternidade.</strong>
               </h1>
               <p className="mt-6 max-w-md text-lg leading-relaxed text-tinta/85">
                 Você merece apoio, escuta e acolhimento em todas as fases.
@@ -124,7 +125,7 @@ export default function PaginaInicial() {
                   </a>
                 )}
               </div>
-              <p className="mt-6 text-sm text-tinta/70">Presencial · Online · Em domicílio — {site.cidade}</p>
+              <p className="mt-6 text-sm text-secundario">Presencial · Online · Atendimento domiciliar — {site.cidade}</p>
             </div>
 
             <div className="relative mx-auto w-56 sm:w-64 md:w-full md:max-w-sm md:self-end">
@@ -144,7 +145,9 @@ export default function PaginaInicial() {
         <Secao id="areas">
           <div className="text-center">
             <p className="marca-texto text-xs text-terracota">Áreas de atuação</p>
-            <h2 className="titulo-secao mt-3">Acolhimento em cada fase</h2>
+            <h2 className="titulo-secao mt-3">
+              Acolhimento <span className="titulo-destaque">em cada fase</span>
+            </h2>
           </div>
           <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {AREAS.map(({ titulo, Icone, cor, texto }) => (
@@ -213,7 +216,9 @@ export default function PaginaInicial() {
         <Secao id="atendimento" className="bg-white/50">
           <div className="text-center">
             <p className="marca-texto text-xs text-terracota">Como funciona</p>
-            <h2 className="titulo-secao mt-3">Atendimento do jeito que cabe na sua rotina</h2>
+            <h2 className="titulo-secao mt-3">
+              Atendimento do jeito que cabe <span className="titulo-destaque">na sua rotina</span>
+            </h2>
           </div>
           <ul className="mt-12 grid gap-6 md:grid-cols-3">
             {MODOS.map((m) => (
@@ -250,19 +255,31 @@ export default function PaginaInicial() {
                 <IconeConversa className="mr-2 inline h-5 w-5 align-[-4px]" />
                 Sobre mim
               </p>
-              <h2 className="titulo-secao mt-3">Olá, eu sou a {site.nome}</h2>
+              <h2 className="titulo-secao mt-3">
+                Olá, eu sou a <span className="titulo-destaque">{site.nome}</span>
+              </h2>
+              <div className="linha-fina mt-4" />
               <div className="mt-6 space-y-4 text-[1.02rem] leading-relaxed text-tinta/90">
                 <p>
-                  Sou psicóloga ({site.crp}) e acompanho mulheres, mães, pais e famílias em um dos períodos de maior transformação
-                  da vida: a chegada de um filho, com tudo o que vem antes e depois dela.
+                  Sou esposa, mãe e madrasta. Viver a maternidade em mais de uma forma é o que me trouxe até a parentalidade como campo
+                  de trabalho — e é também o que me faz reconhecer, sem idealização, que não existe um jeito certo de ser mãe.
+                </p>
+                <p>
+                  Sou psicóloga, {site.crp}, e dedico meu trabalho à saúde emocional da mulher nos períodos de grande transformação: a
+                  gestação, o puerpério e a maternidade. Acompanho também pais, famílias e redes de apoio, porque ninguém atravessa essa
+                  fase sozinho.
                 </p>
                 <p>
                   Acredito que cuidar da saúde emocional não é luxo, nem sinal de fraqueza. É uma forma de cuidar de você e de quem
                   você ama. Meu trabalho é oferecer um espaço de escuta atenta, ética e sem julgamentos, para que você possa falar do
-                  que sente no seu tempo.
+                  que sente no seu próprio tempo.
+                </p>
+                <p>
+                  Atendo em Brasília, no consultório, online e em atendimento domiciliar — quando ir até você faz mais sentido, como no
+                  puerpério.
                 </p>
               </div>
-              <p className="mt-6 text-sm text-tinta/70">
+              <p className="mt-6 text-sm text-secundario">
                 {site.nomeCompleto} · {site.profissao} · {site.crp}
               </p>
             </div>
@@ -270,13 +287,16 @@ export default function PaginaInicial() {
         </Secao>
 
         {/* -------------------------------------------------- AGENDE */}
-        <Secao id="agende" className="bg-gradient-to-b from-blush/80 to-creme">
+        <Secao id="agende" className="relative overflow-hidden bg-gradient-to-b from-blush/80 to-creme">
+          <div className="circulo-fino -right-24 -top-24 h-64 w-64" aria-hidden="true" />
           <div className="grid gap-10 lg:grid-cols-[1fr_1.3fr]">
             <div>
               <span className="flex h-20 w-20 items-center justify-center rounded-full bg-terracota text-white ring-4 ring-white">
                 <IconeAgenda className="h-10 w-10" />
               </span>
-              <h2 className="titulo-secao mt-6">Agende sua consulta</h2>
+              <h2 className="titulo-secao mt-6">
+                Agende sua <span className="titulo-destaque">consulta</span>
+              </h2>
               <p className="mt-4 text-lg leading-relaxed text-tinta/85">
                 {site.whatsapp
                   ? 'Fale comigo direto pelo WhatsApp ou, se preferir, preencha o formulário que eu entro em contato para conversarmos sobre horários, valores e a modalidade de atendimento.'
@@ -324,9 +344,14 @@ export default function PaginaInicial() {
       {/* -------------------------------------------------- RODAPÉ */}
       <footer className="border-t border-nude bg-blush/60 px-4 py-10 text-center sm:px-6">
         <Image src="/img/logo.png" alt="" width={72} height={72} className="mx-auto h-[72px] w-[72px]" />
-        <p className="marca-texto mt-4 text-sm text-cacau">{site.nome}</p>
-        <p className="mt-1 text-sm text-tinta/80">
-          {site.profissao} · {site.crp} · {site.cidade}
+        <p className="marca-texto mt-4 text-xs text-cacau sm:text-sm">
+          <span className="whitespace-nowrap">{site.nome}</span> <span className="text-terracota">|</span>{' '}
+          <span className="whitespace-nowrap">{site.profissao}</span> <span className="text-terracota">|</span>{' '}
+          <span className="whitespace-nowrap">{site.crp}</span>
+        </p>
+        <div className="linha-fina mx-auto mt-4" />
+        <p className="mt-4 text-sm text-secundario">
+          {site.nomeCompleto} · {site.cidade}
         </p>
         <p className="mx-auto mt-6 max-w-xl rounded-2xl bg-white/60 px-4 py-3 text-sm text-tinta/85">
           Este site não oferece atendimento de urgência. Em caso de crise ou risco à vida, ligue <strong>188</strong> (CVV, gratuito,
@@ -341,6 +366,6 @@ export default function PaginaInicial() {
           </Link>
         </p>
       </footer>
-    </>
+    </div>
   )
 }

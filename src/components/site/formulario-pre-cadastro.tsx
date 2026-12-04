@@ -7,7 +7,7 @@ import { enviarPreCadastro } from '@/app/acoes-publicas'
 const MODALIDADES = [
   { valor: 'PRESENCIAL', texto: 'Presencial' },
   { valor: 'ONLINE', texto: 'Online' },
-  { valor: 'DOMICILIO', texto: 'Em domicílio' },
+  { valor: 'DOMICILIO', texto: 'Atendimento domiciliar' },
 ]
 
 export function FormularioPreCadastro() {

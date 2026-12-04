@@ -2,7 +2,24 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { color-scheme: light; }
+:root {
+  color-scheme: light;
+  /* Tons da área restrita (como sempre foram). */
+  --cor-blush: 243 224 214;      /* #f3e0d6 */
+  --cor-terracota: 176 108 88;   /* #b06c58 */
+  --cor-tinta: 90 58 46;         /* #5a3a2e */
+  --cor-secundario: 125 97 85;   /* #7d6155 */
+}
+
+/* Site público: identidade dos cards do Instagram (Playfair + Open Sans, terracota e marrom). */
+.site-publico {
+  --fonte-serif: var(--fonte-playfair);
+  --fonte-sans: var(--fonte-opensans);
+  --cor-blush: 245 229 220;      /* #f5e5dc rosado alternado */
+  --cor-terracota: 166 97 77;    /* #a6614d */
+  --cor-tinta: 107 67 53;        /* #6b4335 marrom do texto */
+  font-family: var(--fonte-sans), system-ui, sans-serif;
+}
 html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
@@ -42,6 +59,10 @@ body {
   }
   .titulo-secao { @apply font-serif text-3xl font-medium leading-tight text-cacau sm:text-4xl; }
   .linha-fina { @apply h-px w-24 bg-terracota/40; }
+  /* Destaque do título (2ª linha, negrito terracota), separador curto e círculos finos dos cards. */
+  .titulo-destaque { @apply block font-bold text-terracota; }
+  .site-publico .linha-fina { @apply h-0.5 w-12 rounded-full bg-terracota; }
+  .circulo-fino { @apply pointer-events-none absolute rounded-full border border-terracota/15; }
 }
 
 .so-imprimir { display: none; }
