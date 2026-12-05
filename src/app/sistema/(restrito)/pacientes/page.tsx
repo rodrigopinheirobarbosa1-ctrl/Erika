@@ -4,13 +4,13 @@ import { db } from '@/lib/db'
 import { exigirAcessoPacientes } from '@/lib/auth'
 import { formatarTelefone, idade } from '@/lib/formatos'
 import { AREAS, STATUS_PACIENTE } from '@/lib/rotulos'
-import { Cabecalho, Cartao, Etiqueta, LinkBotao, Vazio } from '@/components/ui'
+import { Aviso, Cabecalho, Cartao, Etiqueta, LinkBotao, Vazio } from '@/components/ui'
 
 const TOM: Record<StatusPaciente, 'verde' | 'amarelo' | 'cinza' | 'azul'> = { ATIVO: 'verde', PAUSADO: 'amarelo', ALTA: 'azul', INATIVO: 'cinza' }
 
-export default async function Pacientes({ searchParams }: { searchParams: Promise<{ busca?: string; situacao?: string }> }) {
+export default async function Pacientes({ searchParams }: { searchParams: Promise<{ busca?: string; situacao?: string; apagado?: string }> }) {
   await exigirAcessoPacientes()
-  const { busca = '', situacao = 'ATIVO' } = await searchParams
+  const { busca = '', situacao = 'ATIVO', apagado } = await searchParams
   const filtro: Prisma.PacienteWhereInput = {}
   if (situacao !== 'TODOS' && situacao in STATUS_PACIENTE) filtro.status = situacao as StatusPaciente
   if (busca.trim()) {
@@ -26,6 +26,11 @@ export default async function Pacientes({ searchParams }: { searchParams: Promis
   return (
     <div className="mx-auto max-w-5xl">
       <Cabecalho titulo="Pacientes" acoes={<LinkBotao href="/sistema/pacientes/novo" variante="primario">+ Novo paciente</LinkBotao>} />
+      {apagado && (
+        <div className="mb-4">
+          <Aviso tom="verde">Cadastro apagado. Fica registrado no Histórico quem apagou e quando.</Aviso>
+        </div>
+      )}
 
       <form className="mb-4 flex flex-col gap-2 sm:flex-row">
         <input name="busca" defaultValue={busca} placeholder="Buscar por nome, telefone ou CPF" className="campo sm:flex-1" type="search" />

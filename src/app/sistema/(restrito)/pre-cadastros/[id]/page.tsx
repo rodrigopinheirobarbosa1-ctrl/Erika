@@ -11,6 +11,9 @@ import { AreaTexto, Selecao } from '@/components/campos'
 import { atualizarPreCadastro } from '../actions'
 import { FichasAnamnese } from '@/components/fichas-anamnese'
 import { ORIGENS } from '@/lib/rotulos'
+import { apagaCadastro } from '@/lib/permissoes'
+import { ApagarCadastro } from '@/components/apagar-cadastro'
+import { apagarPreCadastro } from '../../apagar-actions'
 
 export default async function PedidoDeContato({ params }: { params: Promise<{ id: string }> }) {
   const usuario = await exigirAcessoPacientes()
@@ -93,6 +96,14 @@ export default async function PedidoDeContato({ params }: { params: Promise<{ id
             <BotaoEnviar>Salvar</BotaoEnviar>
           </Formulario>
         </Cartao>
+
+        {apagaCadastro(usuario.papel) && (
+          <ApagarCadastro
+            action={apagarPreCadastro.bind(null, p.id)}
+            bloqueio={p.pacienteId ? 'Este contato já virou paciente. Para apagar, abra o cadastro do paciente (botão "Ver ficha do paciente") e use o apagar de lá: ele apaga os dois juntos.' : null}
+            itens={p.fichas.length ? [`${p.fichas.length} ficha(s) de anamnese`] : []}
+          />
+        )}
       </div>
     </div>
   )

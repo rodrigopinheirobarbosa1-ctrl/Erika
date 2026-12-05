@@ -6,7 +6,9 @@ import { descriptografar } from '@/lib/cripto'
 import { formatarCpf, formatarData, formatarDataHora, formatarReais, formatarTelefone, idade, linkWhatsapp } from '@/lib/formatos'
 import { AREAS, MODALIDADES, MODALIDADES_CURTAS, STATUS_ATENDIMENTO, STATUS_PACIENTE, TOM_ATENDIMENTO } from '@/lib/rotulos'
 import { rotuloInstante } from '@/lib/horario'
-import { escreveProntuario } from '@/lib/permissoes'
+import { apagaCadastro, bloqueioParaApagar, escreveProntuario } from '@/lib/permissoes'
+import { ApagarCadastro } from '@/components/apagar-cadastro'
+import { apagarPaciente } from '../../apagar-actions'
 import Link from '@/components/link'
 import { LinhaDoTempo, NovoRegistro } from '@/components/prontuario'
 import { FinanceiroPaciente } from '@/components/financeiro-paciente'
@@ -48,6 +50,15 @@ export default async function FichaPaciente({ params, searchParams }: { params: 
   ])
   const conta = (s: string) => totais.find((t) => t.status === s)?._count ?? 0
   const podeEscrever = escreveProntuario(usuario.papel)
+  const podeApagar = apagaCadastro(usuario.papel)
+  const paraApagar = podeApagar
+    ? await Promise.all([
+        db.registroProntuario.count({ where: { pacienteId: p.id } }),
+        db.atendimento.count({ where: { pacienteId: p.id } }),
+        db.preCadastro.findUnique({ where: { pacienteId: p.id }, select: { id: true } }),
+        db.fichaAnamnese.count({ where: { OR: [{ pacienteId: p.id }, { preCadastro: { pacienteId: p.id } }] } }),
+      ])
+    : null
 
   return (
     <div className="mx-auto max-w-4xl">
@@ -198,6 +209,18 @@ export default async function FichaPaciente({ params, searchParams }: { params: 
             </p>
             <LinhaDoTempo registros={registros} pacienteId={p.id} podeEscrever={podeEscrever} />
           </Cartao>
+        )}
+        {paraApagar && (
+          <ApagarCadastro
+            action={apagarPaciente.bind(null, p.id)}
+            bloqueio={bloqueioParaApagar({ registrosProntuario: paraApagar[0] })}
+            itens={[
+              paraApagar[1] && `${paraApagar[1]} sessão(ões) da agenda, com as mensagens enviadas`,
+              pagamentos.length && `${pagamentos.length} pagamento(s)`,
+              paraApagar[3] && `${paraApagar[3]} ficha(s) de anamnese`,
+              paraApagar[2] && 'o pedido de contato que deu origem ao cadastro',
+            ].filter((i): i is string => typeof i === 'string')}
+          />
         )}
       </div>
 

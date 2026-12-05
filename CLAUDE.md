@@ -16,6 +16,10 @@ navegador), juntar ao ramo de produção e AVISAR o que foi ao ar.
 - Dados de saúde (LGPD art. 11): campos `*Cripto` no schema SEMPRE passam por
   `criptografar`/`descriptografar` (`src/lib/cripto.ts`). Nunca gravar texto clínico puro.
 - Nunca apagar paciente/prontuário (Resolução CFP 001/2009, guarda mínima de 5 anos): usar status.
+  Única exceção: cadastro de TESTE/não real (`apagar-actions.ts`, cartão no fim da ficha):
+  só ADMIN/TOTAL (`apagaCadastro`), digitando APAGAR; paciente com qualquer
+  `RegistroProntuario` nunca é apagado (`bloqueioParaApagar`, e o banco também recusa).
+  Apaga junto sessões, pagamentos, fichas e o pedido de contato; fica no Histórico.
 - Abrir ficha de paciente → `auditar({ acao: 'VISUALIZAR' })`.
 - Perfis (`src/lib/permissoes.ts`): ADMIN = a psicóloga; TOTAL = administrador do sistema
   (o usuário dono do app; vê tudo; só 1 ativo; a psicóloga vê aviso e pode desativar);

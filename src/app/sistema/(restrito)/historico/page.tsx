@@ -11,6 +11,7 @@ const ACOES: Record<string, string> = {
   VISUALIZAR: 'Abriu',
   LOGIN: 'Entrou',
   PRIMEIRO_ACESSO: 'Primeiro acesso',
+  APAGAR: 'Apagou',
   SENHA: 'Senha',
 }
 

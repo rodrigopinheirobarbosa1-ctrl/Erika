@@ -8,7 +8,7 @@ import type { UsuarioLogado } from './auth'
  */
 export async function auditar(registro: {
   usuario: UsuarioLogado
-  acao: 'CRIAR' | 'ALTERAR' | 'VISUALIZAR' | 'LOGIN' | 'PRIMEIRO_ACESSO' | 'SENHA'
+  acao: 'CRIAR' | 'ALTERAR' | 'VISUALIZAR' | 'LOGIN' | 'PRIMEIRO_ACESSO' | 'SENHA' | 'APAGAR'
   entidade: string
   entidadeId?: string | null
   resumo: string

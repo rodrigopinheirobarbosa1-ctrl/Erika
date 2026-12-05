@@ -61,3 +61,24 @@ export function podeEditar(quem: Papel, alvo: Papel): boolean {
   if (quem === 'SUPORTE') return !acessoTotal(alvo)
   return false
 }
+
+/**
+ * Apagar contato ou paciente cadastrado por engano / para teste. Só a psicóloga
+ * e o administrador do sistema; e nunca quem já tem registro no prontuário
+ * (ver `bloqueioParaApagar`).
+ */
+export const apagaCadastro = (p: Papel) => acessoTotal(p)
+
+/** Palavra que a pessoa digita para confirmar que quer mesmo apagar. */
+export const PALAVRA_APAGAR = 'APAGAR'
+
+/**
+ * Por que este paciente NÃO pode ser apagado (ou null se pode). Prontuário
+ * tem guarda mínima de 5 anos (Resolução CFP 001/2009): quem tem registro
+ * clínico é paciente real e só muda de situação (Inativo / Alta).
+ */
+export function bloqueioParaApagar(c: { registrosProntuario: number }): string | null {
+  if (c.registrosProntuario > 0)
+    return 'Este paciente tem registros no prontuário, que precisam ser guardados por no mínimo 5 anos (Resolução CFP 001/2009). Em vez de apagar, mude a situação para Inativo ou Alta em "Editar cadastro".'
+  return null
+}

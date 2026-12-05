@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { veAtividades, registraPagamentos, veFinanceiro, escreveProntuario, veAgenda, gereUsuarios, podeAtribuir, podeEditar, veClinico, veHistorico, vePacientes } from '../src/lib/permissoes'
+import { veAtividades, registraPagamentos, veFinanceiro, escreveProntuario, veAgenda, gereUsuarios, podeAtribuir, podeEditar, veClinico, veHistorico, vePacientes, apagaCadastro, bloqueioParaApagar } from '../src/lib/permissoes'
 
 test('só a psicóloga vê textos clínicos', () => {
   assert.equal(veClinico('ADMIN'), true)
@@ -50,4 +50,13 @@ test('atividades internas', () => {
   assert.equal(veAtividades('TOTAL'), true)
   assert.equal(veAtividades('ASSISTENTE'), true)
   assert.equal(veAtividades('SUPORTE'), false)
+})
+
+test('apagar cadastro: só psicóloga e administrador; nunca com prontuário', () => {
+  assert.equal(apagaCadastro('ADMIN'), true)
+  assert.equal(apagaCadastro('TOTAL'), true)
+  assert.equal(apagaCadastro('ASSISTENTE'), false)
+  assert.equal(apagaCadastro('SUPORTE'), false)
+  assert.equal(bloqueioParaApagar({ registrosProntuario: 0 }), null)
+  assert.match(bloqueioParaApagar({ registrosProntuario: 1 }) ?? '', /prontuário/)
 })

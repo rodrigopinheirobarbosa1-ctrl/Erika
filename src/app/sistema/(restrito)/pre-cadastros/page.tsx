@@ -4,7 +4,7 @@ import { db } from '@/lib/db'
 import { exigirAcessoPacientes } from '@/lib/auth'
 import { formatarDataHora, formatarTelefone } from '@/lib/formatos'
 import { AREAS, MODALIDADES, STATUS_PRE } from '@/lib/rotulos'
-import { Cabecalho, Cartao, Etiqueta, LinkBotao, Vazio } from '@/components/ui'
+import { Aviso, Cabecalho, Cartao, Etiqueta, LinkBotao, Vazio } from '@/components/ui'
 
 const TOM_PRE: Record<StatusPreCadastro, 'amarelo' | 'azul' | 'verde' | 'cinza'> = {
   NOVO: 'amarelo',
@@ -13,9 +13,9 @@ const TOM_PRE: Record<StatusPreCadastro, 'amarelo' | 'azul' | 'verde' | 'cinza'>
   DESCARTADO: 'cinza',
 }
 
-export default async function PreCadastros({ searchParams }: { searchParams: Promise<{ ver?: string }> }) {
+export default async function PreCadastros({ searchParams }: { searchParams: Promise<{ ver?: string; apagado?: string }> }) {
   await exigirAcessoPacientes()
-  const { ver = 'abertos' } = await searchParams
+  const { ver = 'abertos', apagado } = await searchParams
   const pedidos = await db.preCadastro.findMany({
     where: ver === 'todos' ? {} : { status: { in: ['NOVO', 'EM_CONTATO'] } },
     orderBy: { criadoEm: 'desc' },
@@ -30,6 +30,11 @@ export default async function PreCadastros({ searchParams }: { searchParams: Pro
         descricao="Pelo formulário do site ou registrados à mão (WhatsApp, indicação)."
         acoes={<LinkBotao href="/sistema/pre-cadastros/novo" variante="primario">+ Registrar contato do WhatsApp</LinkBotao>}
       />
+      {apagado && (
+        <div className="mb-4">
+          <Aviso tom="verde">Pedido de contato apagado. Fica registrado no Histórico quem apagou e quando.</Aviso>
+        </div>
+      )}
       <div className="mb-4 flex gap-2 text-sm">
         {[
           ['abertos', 'Em aberto'],
