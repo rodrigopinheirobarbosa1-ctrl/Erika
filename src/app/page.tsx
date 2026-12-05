@@ -24,7 +24,11 @@ import {
 export const dynamic = 'force-static'
 
 const TITULO_CURTO = `Psicóloga Perinatal em Brasília | ${site.nome}`
-const OG_IMAGEM = { url: `${site.url}/img/og-image.jpg`, width: 1200, height: 630, alt: `${site.nome}, psicóloga perinatal em Brasília` }
+const OG_IMAGEM = {
+  url: `${site.url}${site.imagemCompartilhar.caminho}`,
+  width: site.imagemCompartilhar.largura,
+  height: site.imagemCompartilhar.altura,
+  alt: `${site.nome}, psicóloga perinatal em Brasília` }
 
 export const metadata: Metadata = {
   title: `Psicóloga Perinatal em Brasília | ${site.nome} · ${site.crp}`,

@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     siteName: `${site.nome} — ${site.profissao}`,
     locale: 'pt_BR',
     type: 'website',
-    images: [{ url: '/img/og-image.jpg', width: 1200, height: 630, alt: `${site.nome}, psicóloga perinatal em Brasília` }],
+    images: [{ url: site.imagemCompartilhar.caminho, width: site.imagemCompartilhar.largura, height: site.imagemCompartilhar.altura, alt: `${site.nome}, psicóloga perinatal em Brasília` }],
   },
   icons: { icon: '/favicon.png', apple: '/apple-touch-icon.png' },
 }
