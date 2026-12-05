@@ -78,7 +78,8 @@ export function AtividadeItem({ a, hoje, mostrarFrente = true }: { a: AtividadeC
 
       {a.feitaEm ? (
         <div className="mt-1 text-xs text-stone-500">
-          Feita em {formatarDataHora(a.feitaEm)} por {a.feitaPorNome}
+          <span className="mr-1 inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2 py-0.5 font-semibold text-white">✓ Feita</span>
+          em {formatarDataHora(a.feitaEm)} por {a.feitaPorNome}
           {a.resultado && <span className="block whitespace-pre-wrap text-stone-700">Resultado: {a.resultado}</span>}
           <Formulario action={desfazerConclusao.bind(null, a.id)} className="mt-1">
             <BotaoEnviar variante="secundario">Desfazer</BotaoEnviar>
@@ -86,7 +87,15 @@ export function AtividadeItem({ a, hoje, mostrarFrente = true }: { a: AtividadeC
         </div>
       ) : (
         <details className="mt-2">
-          <summary className="inline-flex cursor-pointer list-none items-center rounded-lg bg-marca-600 px-4 py-2 text-sm font-medium text-white hover:bg-marca-700">✓ Feito</summary>
+          {/* Pendente: círculo vazio "Marcar como feita" (igual ao CEG). Só depois de feita aparece o ✓ verde. */}
+          <summary
+            title="Toque quando terminar"
+            className={`inline-flex cursor-pointer list-none items-center gap-2 rounded-lg border-2 bg-white px-3 py-1.5 text-sm font-semibold ${
+              s === 'ATRASADA' ? 'border-red-400 text-red-700 hover:bg-red-50' : 'border-stone-300 text-stone-700 hover:bg-stone-100'
+            }`}
+          >
+            <span className="text-xl leading-none">○</span> Marcar como feita
+          </summary>
           <Formulario action={concluirAtividade.bind(null, a.id)} className="mt-2 space-y-2 rounded-lg border border-stone-200 p-3">
             <label className="block">
               <span className="rotulo">Resultado (opcional)</span>

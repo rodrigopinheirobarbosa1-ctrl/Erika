@@ -148,7 +148,7 @@ export default async function Post({ params, searchParams }: { params: Promise<{
         ) : (
           <Formulario action={marcarPostada.bind(null, p.id)}>
             <p className="mb-3 text-sm text-stone-600">Confira: nome, “Psicóloga” e CRP na arte; nenhuma promessa de resultado; nada de paciente.</p>
-            <BotaoEnviar>✓ Marcar como postado</BotaoEnviar>
+            <BotaoEnviar variante="secundario">○ Marcar como postado</BotaoEnviar>
           </Formulario>
         )}
       </Cartao>
