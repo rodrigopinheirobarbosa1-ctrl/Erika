@@ -300,8 +300,8 @@ export default function PaginaInicial() {
               <Image
                 src="/img/erika.jpg"
                 alt={`${site.nome}, psicóloga, sorrindo, sentada perto de uma janela com cortina clara`}
-                width={800}
-                height={1000}
+                width={1600}
+                height={2000}
                 sizes="(min-width: 768px) 20rem, (min-width: 640px) 18rem, 16rem"
                 className="relative h-auto w-full rounded-t-full rounded-b-[2rem] object-cover shadow-md"
               />

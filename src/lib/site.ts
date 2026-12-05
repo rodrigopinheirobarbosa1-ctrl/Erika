@@ -13,9 +13,8 @@ export const site = {
   dominio: 'erikadiaspsi.com.br',
   // Endereço oficial, sempre com www (canonical, compartilhamento, sitemap).
   url: 'https://www.erikadiaspsi.com.br',
-  // Imagem de compartilhamento (WhatsApp, Facebook...). PROVISÓRIO: o logo, até chegar a
-  // public/img/og-image.jpg (1200x630); aí trocar para { caminho: '/img/og-image.jpg', largura: 1200, altura: 630 }.
-  imagemCompartilhar: { caminho: '/img/logo.png', largura: 512, altura: 504 },
+  // Imagem de compartilhamento (WhatsApp, Facebook...), 1200x630, com a foto e os textos do site.
+  imagemCompartilhar: { caminho: '/img/og-image.jpg', largura: 1200, altura: 630 },
   cidade: 'Brasília/DF',
 
   // Endereço do consultório, usado nas mensagens de sessão presencial
