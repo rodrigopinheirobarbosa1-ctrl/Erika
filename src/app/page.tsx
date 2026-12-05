@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
+import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import { site } from '@/lib/site'
 import { linkWhatsapp } from '@/lib/formatos'
@@ -22,20 +23,63 @@ import {
 // Página estática: não consulta o banco, abre rápido no celular.
 export const dynamic = 'force-static'
 
+const TITULO_CURTO = `Psicóloga Perinatal em Brasília | ${site.nome}`
+const OG_IMAGEM = { url: `${site.url}/img/og-image.jpg`, width: 1200, height: 630, alt: `${site.nome}, psicóloga perinatal em Brasília` }
+
+export const metadata: Metadata = {
+  title: `Psicóloga Perinatal em Brasília | ${site.nome} · ${site.crp}`,
+  description:
+    'Psicóloga perinatal em Brasília. Acompanho gestantes, puérperas e famílias na gestação, no pós-parto e na parentalidade. Presencial, online e domiciliar.',
+  alternates: { canonical: '/' },
+  openGraph: {
+    type: 'website',
+    locale: 'pt_BR',
+    siteName: `${site.nome} — ${site.profissao}`,
+    url: `${site.url}/`,
+    title: TITULO_CURTO,
+    description: 'Psicóloga perinatal em Brasília. Gestação, puerpério e parentalidade — presencial, online e em atendimento domiciliar.',
+    images: [OG_IMAGEM],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: TITULO_CURTO,
+    description: 'Gestação, puerpério e parentalidade — presencial, online e em atendimento domiciliar.',
+    images: [OG_IMAGEM.url],
+  },
+}
+
+// Dados estruturados (Google). schema.org não tem tipo "Psychologist": fica MedicalBusiness.
+// Sem medicalSpecialty (Psychiatric é de médico), serviços, avaliações, sameAs ou rua.
+const DADOS_ESTRUTURADOS = {
+  '@context': 'https://schema.org',
+  '@type': 'MedicalBusiness',
+  name: `${site.nome} — ${site.profissao}`,
+  alternateName: site.nomeCompleto,
+  description:
+    'Psicóloga perinatal em Brasília. Acompanhamento de gestantes, puérperas e famílias na gestação, no puerpério e na parentalidade, presencial, online e em atendimento domiciliar.',
+  url: `${site.url}/`,
+  image: `${site.url}/img/erika.jpg`,
+  logo: `${site.url}/img/logo.png`,
+  telephone: `+55${site.whatsapp}`,
+  areaServed: { '@type': 'City', name: 'Brasília' },
+  address: { '@type': 'PostalAddress', addressLocality: 'Brasília', addressRegion: 'DF', addressCountry: 'BR' },
+  knowsAbout: ['Psicologia perinatal', 'Perinatalidade', 'Gestação', 'Puerpério', 'Parentalidade'],
+}
+
 const AREAS = [
   {
     titulo: 'Gestação',
     Icone: IconeGestacao,
     cor: 'bg-terracota text-white',
     texto:
-      'Um espaço para acolher as expectativas, os medos e as transformações da gravidez, inclusive quando ela não acontece como foi sonhada.',
+      'Um espaço para acolher gestantes e suas famílias: as expectativas, os medos e as transformações da gravidez, inclusive quando ela não acontece como foi sonhada.',
   },
   {
     titulo: 'Puerpério',
     Icone: IconeCoracao,
     cor: 'bg-nude text-terracota-escuro',
     texto:
-      'Os primeiros meses com o bebê trazem cansaço e mudanças no corpo, na rotina e nas relações. Cuidar de quem cuida também é essencial.',
+      'Os primeiros meses com o bebê trazem cansaço e mudanças no corpo, na rotina e nas relações. Cuidar de quem cuida também é essencial — e o pós-parto merece acompanhamento, não só visita.',
   },
   {
     titulo: 'Parentalidade',
@@ -73,7 +117,7 @@ const MODOS = [
   {
     titulo: 'Atendimento domiciliar',
     texto:
-      'A psicóloga vai até a sua casa. Ideal no puerpério, quando sair com o bebê é difícil — e é justamente quando o apoio emocional faz mais falta. Mesmo sigilo do consultório, mesma profissional, sem precisar trocar de terapeuta quando a fase muda.',
+      'A psicóloga vai até a sua casa. Ideal no puerpério, quando sair com o bebê é difícil — e é justamente quando o apoio emocional faz mais falta. Mesmo sigilo do consultório, mesma profissional, sem precisar trocar de terapeuta quando a fase muda. Atendimento psicológico domiciliar em Brasília.',
   },
 ]
 
@@ -88,6 +132,7 @@ function Secao({ id, children, className = '' }: { id: string; children: ReactNo
 export default function PaginaInicial() {
   return (
     <div className="site-publico">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(DADOS_ESTRUTURADOS) }} />
       <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:px-4 focus:py-2">
         Pular para o conteúdo
       </a>
@@ -102,13 +147,16 @@ export default function PaginaInicial() {
           <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-4 pb-10 pt-10 sm:px-6 md:grid-cols-[1.2fr_1fr] md:pb-0 md:pt-16">
             <div className="md:pb-20">
               <p className="marca-texto text-sm text-terracota">
-                {site.nome} <span className="text-terracota/60">|</span> {site.profissao}
+                Psicologia Perinatal e Parentalidade <span className="text-terracota/60">·</span> {site.cidade}
               </p>
               <div className="linha-fina mt-4" />
-              <h1 className="mt-6 font-serif text-[2.1rem] font-normal leading-[1.15] text-cacau sm:text-5xl lg:text-[3.4rem]">
-                Cuidar da sua saúde mental também é parte da jornada <strong className="font-bold text-terracota">da maternidade.</strong>
+              <h1 className="mt-6 font-serif text-[2.6rem] font-normal leading-[1.1] text-cacau sm:text-6xl lg:text-[4.2rem]">
+                Psicóloga perinatal <strong className="block font-bold text-terracota">em Brasília</strong>
               </h1>
-              <p className="mt-6 max-w-md text-lg leading-relaxed text-tinta/85">
+              <p className="mt-6 max-w-md font-serif text-2xl leading-snug text-cacau sm:text-[1.7rem]">
+                Cuidar da sua saúde mental também é parte da jornada da maternidade.
+              </p>
+              <p className="mt-4 max-w-md text-lg leading-relaxed text-tinta/85">
                 Você merece apoio, escuta e acolhimento em todas as fases.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -135,6 +183,7 @@ export default function PaginaInicial() {
                 width={669}
                 height={1539}
                 priority
+                sizes="(min-width: 768px) 24rem, (min-width: 640px) 16rem, 14rem"
                 className="h-auto w-full"
               />
             </div>
@@ -146,8 +195,12 @@ export default function PaginaInicial() {
           <div className="text-center">
             <p className="marca-texto text-xs text-terracota">Áreas de atuação</p>
             <h2 className="titulo-secao mt-3">
-              Acolhimento <span className="titulo-destaque">em cada fase</span>
+              Acolhimento em cada fase <span className="titulo-destaque">da perinatalidade</span>
             </h2>
+            <p className="mx-auto mt-5 max-w-2xl text-[1.02rem] leading-relaxed text-tinta/85">
+              Atuo em psicologia perinatal: o cuidado com a saúde emocional antes, durante e depois da chegada de um bebê — e em tudo
+              o que a parentalidade transforma na vida de uma mulher, de um casal e de uma família.
+            </p>
           </div>
           <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {AREAS.map(({ titulo, Icone, cor, texto }) => (
@@ -245,7 +298,7 @@ export default function PaginaInicial() {
                 alt={`${site.nome}, psicóloga, sorrindo, sentada perto de uma janela com cortina clara`}
                 width={800}
                 height={1000}
-                sizes="(min-width: 768px) 20rem, 16rem"
+                sizes="(min-width: 768px) 20rem, (min-width: 640px) 18rem, 16rem"
                 className="relative h-auto w-full rounded-t-full rounded-b-[2rem] object-cover shadow-md"
               />
               <IconeFolha className="absolute -bottom-6 -left-6 h-20 w-20 text-salvia" />
@@ -265,8 +318,8 @@ export default function PaginaInicial() {
                   de trabalho — e é também o que me faz reconhecer, sem idealização, que não existe um jeito certo de ser mãe.
                 </p>
                 <p>
-                  Sou psicóloga, {site.crp}, e dedico meu trabalho à saúde emocional da mulher nos períodos de grande transformação: a
-                  gestação, o puerpério e a maternidade. Acompanho também pais, famílias e redes de apoio, porque ninguém atravessa essa
+                  Sou psicóloga, {site.crp}, e dedico meu trabalho à psicologia perinatal: a saúde emocional da mulher nos períodos de
+                  grande transformação — a gestação, o puerpério e a maternidade. Acompanho também pais, famílias e redes de apoio, porque ninguém atravessa essa
                   fase sozinho.
                 </p>
                 <p>
@@ -351,7 +404,7 @@ export default function PaginaInicial() {
         </p>
         <div className="linha-fina mx-auto mt-4" />
         <p className="mt-4 text-sm text-secundario">
-          {site.nomeCompleto} · {site.cidade}
+          {site.nomeCompleto} · Psicologia perinatal e parentalidade · {site.cidade}
         </p>
         <p className="mx-auto mt-6 max-w-xl rounded-2xl bg-white/60 px-4 py-3 text-sm text-tinta/85">
           Este site não oferece atendimento de urgência. Em caso de crise ou risco à vida, ligue <strong>188</strong> (CVV, gratuito,

@@ -2,7 +2,10 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { site } from '@/lib/site'
 
-export const metadata: Metadata = { title: `Política de privacidade | ${site.nome} · ${site.profissao}` }
+export const metadata: Metadata = {
+  title: `Política de privacidade | ${site.nome} · ${site.profissao}`,
+  alternates: { canonical: '/privacidade' },
+}
 export const dynamic = 'force-static'
 
 export default function Privacidade() {

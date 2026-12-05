@@ -22,17 +22,18 @@ const playfair = Playfair_Display({
 const openSans = Open_Sans({ subsets: ['latin'], weight: ['400', '600'], variable: '--fonte-opensans', display: 'swap' })
 
 export const metadata: Metadata = {
-  // Endereço público (a Vercel informa sozinha); usado na prévia ao compartilhar o link.
-  metadataBase: new URL(process.env.NODE_ENV === 'production' ? `https://${site.dominio}` : 'http://localhost:3000'),
+  // Endereço oficial (com www). O canonical NÃO fica aqui: cada página define o seu,
+  // senão /privacidade apontaria para a home.
+  metadataBase: new URL(site.url),
   title: `${site.nome} · ${site.profissao} | ${site.crp}`,
   description:
-    'Psicóloga em Brasília: acolhimento na gestação, no puerpério, na parentalidade e no cuidado com a saúde mental. Atendimento presencial, online ou domiciliar.',
+    'Psicóloga perinatal em Brasília. Acompanho gestantes, puérperas e famílias na gestação, no pós-parto e na parentalidade. Presencial, online e domiciliar.',
+  robots: { index: true, follow: true, 'max-image-preview': 'large' },
   openGraph: {
-    title: `${site.nome} · ${site.profissao}`,
-    description: 'Cuidar da sua saúde mental também é parte da jornada da maternidade.',
-    images: ['/img/logo.png'],
+    siteName: `${site.nome} — ${site.profissao}`,
     locale: 'pt_BR',
     type: 'website',
+    images: [{ url: '/img/og-image.jpg', width: 1200, height: 630, alt: `${site.nome}, psicóloga perinatal em Brasília` }],
   },
   icons: { icon: '/favicon.png', apple: '/apple-touch-icon.png' },
 }
