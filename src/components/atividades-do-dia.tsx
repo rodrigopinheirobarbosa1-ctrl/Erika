@@ -3,14 +3,14 @@ import { db } from '@/lib/db'
 import { lerData } from '@/lib/formatos'
 import { hojeLocal } from '@/lib/horario'
 import { Cartao } from '@/components/ui'
-import { AtividadeItem } from '@/components/atividade-item'
+import { AtividadeItem, POSTS_DA_ATIVIDADE } from '@/components/atividade-item'
 
 /** Painel: minhas atividades atrasadas e de hoje (no máximo 5). */
 export async function AtividadesDoDia({ usuarioId }: { usuarioId: string }) {
   const hoje = hojeLocal()
   const onde = { ativo: true, feitaEm: null, data: { lte: lerData(hoje)! }, OR: [{ responsavelId: usuarioId }, { responsavelId: null }] }
   const [lista, total] = await Promise.all([
-    db.atividade.findMany({ where: onde, include: { frente: { select: { id: true, titulo: true } }, responsavel: { select: { id: true, nome: true } } }, orderBy: [{ data: 'asc' }, { ordem: 'asc' }], take: 5 }),
+    db.atividade.findMany({ where: onde, include: { frente: { select: { id: true, titulo: true } }, responsavel: { select: { id: true, nome: true } }, postagens: POSTS_DA_ATIVIDADE }, orderBy: [{ data: 'asc' }, { ordem: 'asc' }], take: 5 }),
     db.atividade.count({ where: onde }),
   ])
   if (total === 0) return null

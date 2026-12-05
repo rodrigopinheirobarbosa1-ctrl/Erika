@@ -6,7 +6,7 @@ import { hojeLocal } from '@/lib/horario'
 import { situacao, type Situacao } from '@/lib/atividades'
 import { Aviso, Cabecalho, Cartao, LinkBotao } from '@/components/ui'
 import { BotaoEnviar, Formulario } from '@/components/form'
-import { AtividadeItem } from '@/components/atividade-item'
+import { AtividadeItem, POSTS_DA_ATIVIDADE } from '@/components/atividade-item'
 import { importarPlano } from './actions'
 
 const GRUPOS: { chave: Situacao[]; titulo: string }[] = [
@@ -24,8 +24,8 @@ export default async function Atividades({ searchParams }: { searchParams: Promi
   const minhas = quem !== 'todas'
   const filtro: Prisma.AtividadeWhereInput = { ativo: true, ...(minhas ? { OR: [{ responsavelId: usuario.id }, { responsavelId: null }] } : {}) }
   const [abertas, feitasRecentes] = await Promise.all([
-    db.atividade.findMany({ where: { ...filtro, feitaEm: null }, include: { frente: { select: { id: true, titulo: true } }, responsavel: { select: { id: true, nome: true } } }, orderBy: [{ data: 'asc' }, { ordem: 'asc' }] }),
-    db.atividade.findMany({ where: { ...filtro, feitaEm: { gte: new Date(Date.now() - 7 * 86400000) } }, include: { frente: { select: { id: true, titulo: true } }, responsavel: { select: { id: true, nome: true } } }, orderBy: { feitaEm: 'desc' }, take: 20 }),
+    db.atividade.findMany({ where: { ...filtro, feitaEm: null }, include: { frente: { select: { id: true, titulo: true } }, responsavel: { select: { id: true, nome: true } }, postagens: POSTS_DA_ATIVIDADE }, orderBy: [{ data: 'asc' }, { ordem: 'asc' }] }),
+    db.atividade.findMany({ where: { ...filtro, feitaEm: { gte: new Date(Date.now() - 7 * 86400000) } }, include: { frente: { select: { id: true, titulo: true } }, responsavel: { select: { id: true, nome: true } }, postagens: POSTS_DA_ATIVIDADE }, orderBy: { feitaEm: 'desc' }, take: 20 }),
   ])
   const futuras = abertas.filter((a) => situacao(a, hoje) === 'FUTURA')
 

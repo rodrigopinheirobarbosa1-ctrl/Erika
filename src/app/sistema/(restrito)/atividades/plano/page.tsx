@@ -5,7 +5,7 @@ import { hojeLocal } from '@/lib/horario'
 import { Cabecalho, Cartao, Etiqueta, LinkBotao } from '@/components/ui'
 import { BotaoEnviar, Formulario } from '@/components/form'
 import { AreaTexto, Selecao, Texto } from '@/components/campos'
-import { AtividadeItem } from '@/components/atividade-item'
+import { AtividadeItem, POSTS_DA_ATIVIDADE } from '@/components/atividade-item'
 import { salvarFrente } from '../actions'
 
 const STATUS = { ATIVA: 'Ativa', PAUSADA: 'Pausada', CONCLUIDA: 'Concluída' } as const
@@ -16,7 +16,7 @@ export default async function Plano() {
   const [frentes, soltas] = await Promise.all([
     db.frente.findMany({
       orderBy: { ordem: 'asc' },
-      include: { atividades: { where: { ativo: true }, include: { frente: { select: { id: true, titulo: true } }, responsavel: { select: { id: true, nome: true } } }, orderBy: [{ data: 'asc' }, { ordem: 'asc' }] } },
+      include: { atividades: { where: { ativo: true }, include: { frente: { select: { id: true, titulo: true } }, responsavel: { select: { id: true, nome: true } }, postagens: POSTS_DA_ATIVIDADE }, orderBy: [{ data: 'asc' }, { ordem: 'asc' }] } },
     }),
     db.atividade.count({ where: { ativo: true, frenteId: null } }),
   ])

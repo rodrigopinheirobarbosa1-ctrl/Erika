@@ -119,3 +119,36 @@ export const ATIVIDADES: AtividadePlano[] = [
   { id: 'plano90-r1', frente: 'plano90-f6', data: '2026-12-11', repetirDias: 7, titulo: 'Revisão semanal (30 minutos)', detalhe: 'Sempre no mesmo dia: o que foi publicado, o que performou, quantos contatos chegaram, quantos agendaram. Ao marcar como feita, a próxima é criada para daqui a 7 dias.' },
   { id: 'plano90-r2', frente: 'plano90-f6', data: '2027-01-04', repetirDias: 30, titulo: 'Revisão mensal', detalhe: 'Revisão mais profunda: ajustar os pilares conforme o que o público respondeu.' },
 ]
+
+// ------------------------------------------------------------- POSTS (Instagram)
+// Um registro por post, na data prevista, para anexar as imagens e a legenda.
+// Ids fixos (criar de novo não duplica).
+
+export type PostPlano = { id: string; atividade: string; data: string; ordem: number; titulo: string; observacao: string }
+
+export const POSTS_PLANO: PostPlano[] = [
+  ...lancamento.map(([data, titulo, texto], i) => ({
+    id: `plano90-ig${i + 1}`,
+    atividade: `plano90-post${i + 1}`,
+    data,
+    ordem: i + 1,
+    titulo,
+    observacao: `${texto}\n\n${ASSINATURA}`,
+  })),
+  ...SEMANAS.flatMap(([seg, edu, met, real], i) =>
+    (
+      [
+        [0, 'Educação', edu],
+        [2, 'Método', met],
+        [4, 'Maternidade real', real],
+      ] as const
+    ).map(([dias, pilar, tema], j) => ({
+      id: `plano90-ig-s${i + 4}-${j + 1}`,
+      atividade: `plano90-sem${i + 4}`,
+      data: somar(seg, dias),
+      ordem: 100 + i * 3 + j,
+      titulo: `${pilar}: ${tema}`,
+      observacao: `Semana ${i + 4} · ${pilar}.\n\n${ASSINATURA}`,
+    })),
+  ),
+]

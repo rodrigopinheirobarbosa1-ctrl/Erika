@@ -478,7 +478,57 @@ model Atividade {
   criadoPorNome  String
   criadoEm       DateTime    @default(now())
   atualizadoEm   DateTime    @updatedAt
+  postagens      Postagem[]
 
   @@index([responsavelId, feitaEm, data])
   @@index([frenteId])
+}
+
+// ----------------------------------------------------------------------------
+// POSTAGEM = um post do Instagram já preparado (imagens/vídeo + legenda), com a
+// data prevista. A psicóloga abre no celular, salva as imagens, copia a legenda,
+// posta e marca "Postado". Os arquivos ficam no Vercel Blob PRIVADO (só quem
+// está logado vê, pela rota /api/postagens/arquivo/[id]).
+
+model Postagem {
+  id             String            @id @default(cuid())
+  /// Atividade (pendência) em que o post aparece, se houver.
+  atividadeId    String?
+  atividade      Atividade?        @relation(fields: [atividadeId], references: [id], onDelete: SetNull)
+  /// Dia previsto para postar (meia-noite UTC).
+  data           DateTime
+  /// Ordem entre posts do mesmo dia.
+  ordem          Int               @default(0)
+  titulo         String
+  /// FEED | CARROSSEL | REELS | STORIES
+  formato        String            @default("FEED")
+  legenda        String?
+  /// Dicas: horário, quem marcar, música, primeiro comentário...
+  observacao     String?
+  postadaEm      DateTime?
+  postadaPorNome String?
+  ativo          Boolean           @default(true)
+  criadoPorNome  String
+  criadoEm       DateTime          @default(now())
+  atualizadoEm   DateTime          @updatedAt
+  arquivos       ArquivoPostagem[]
+
+  @@index([ativo, data])
+  @@index([atividadeId])
+}
+
+model ArquivoPostagem {
+  id         String   @id @default(cuid())
+  postagemId String
+  postagem   Postagem @relation(fields: [postagemId], references: [id], onDelete: Cascade)
+  /// Ordem no carrossel (1 = capa).
+  ordem      Int      @default(0)
+  /// Caminho no Vercel Blob (loja privada).
+  pathname   String   @unique
+  nome       String
+  tipo       String
+  tamanho    Int
+  criadoEm   DateTime @default(now())
+
+  @@index([postagemId, ordem])
 }

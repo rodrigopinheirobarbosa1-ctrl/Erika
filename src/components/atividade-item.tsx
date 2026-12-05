@@ -3,10 +3,23 @@ import Link from '@/components/link'
 import { formatarData, formatarDataHora } from '@/lib/formatos'
 import { diasDeAtraso, situacao, ROTULO_SITUACAO } from '@/lib/atividades'
 import { Etiqueta } from '@/components/ui'
+import { faltaParaPostar } from '@/lib/postagens'
 import { BotaoEnviar, Formulario } from '@/components/form'
 import { concluirAtividade, desfazerConclusao } from '@/app/sistema/(restrito)/atividades/actions'
 
-export type AtividadeCompleta = Atividade & { frente: Pick<Frente, 'id' | 'titulo'> | null; responsavel: Pick<Usuario, 'id' | 'nome'> | null }
+/** Posts do Instagram ligados à atividade (só o necessário para o atalho). */
+export const POSTS_DA_ATIVIDADE = {
+  where: { ativo: true },
+  orderBy: [{ data: 'asc' as const }, { ordem: 'asc' as const }],
+  select: { id: true, titulo: true, postadaEm: true, legenda: true, formato: true, _count: { select: { arquivos: true } } },
+}
+type PostResumo = { id: string; titulo: string; postadaEm: Date | null; legenda: string | null; formato: string; _count: { arquivos: number } }
+
+export type AtividadeCompleta = Atividade & {
+  frente: Pick<Frente, 'id' | 'titulo'> | null
+  responsavel: Pick<Usuario, 'id' | 'nome'> | null
+  postagens?: PostResumo[]
+}
 
 const TOM = { FEITA: 'verde', ATRASADA: 'vermelho', HOJE: 'amarelo', ANDAMENTO: 'azul', PROXIMA: 'cinza', FUTURA: 'cinza', SEM_DATA: 'cinza' } as const
 
@@ -34,6 +47,27 @@ export function AtividadeItem({ a, hoje, mostrarFrente = true }: { a: AtividadeC
           </Link>
         </span>
       </div>
+
+      {a.postagens && a.postagens.length > 0 && (
+        <ul className="mt-1 flex flex-wrap gap-2">
+          {a.postagens.map((p) => {
+            const falta = faltaParaPostar({ formato: p.formato, legenda: p.legenda, arquivos: p._count.arquivos })
+            return (
+              <li key={p.id}>
+                <Link
+                  href={`/sistema/instagram/${p.id}`}
+                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs ring-1 ${
+                    p.postadaEm ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : falta.length ? 'bg-stone-50 text-stone-600 ring-stone-200' : 'bg-marca-50 text-marca-700 ring-marca-200'
+                  }`}
+                >
+                  📷 {a.postagens!.length > 1 ? p.titulo : 'Post do Instagram'}
+                  {p.postadaEm ? ' · postado' : falta.length ? ` · falta ${falta.join(' e ')}` : ' · pronto para postar'}
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+      )}
 
       {a.detalhe && (
         <details className="mt-1">

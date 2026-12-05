@@ -1,0 +1,179 @@
+'use server'
+
+import { redirect } from 'next/navigation'
+import { revalidatePath } from 'next/cache'
+import { del, head } from '@vercel/blob'
+import { z } from 'zod'
+import { db } from '@/lib/db'
+import { exigirAtividadesAction } from '@/lib/auth'
+import { auditar } from '@/lib/audit'
+import { lerData } from '@/lib/formatos'
+import { FORMATOS, MAXIMO_ARQUIVOS, erroDoArquivo, pertenceAoPost } from '@/lib/postagens'
+import { POSTS_PLANO } from '@/lib/plano-90-dias'
+import type { EstadoForm } from '@/components/form'
+
+const vazio = (v: unknown) => (typeof v === 'string' && v.trim() === '' ? null : v)
+const texto = (max: number) => z.preprocess(vazio, z.string().trim().max(max).nullable())
+
+const esquema = z.object({
+  titulo: z.string().trim().min(3, 'Dê um nome ao post (ex.: Post 1 — Apresentação).').max(200),
+  data: z.string().min(1, 'Informe a data prevista.'),
+  formato: z.enum(Object.keys(FORMATOS) as [keyof typeof FORMATOS, ...(keyof typeof FORMATOS)[]]).default('FEED'),
+  legenda: texto(2200), // limite de legenda do Instagram
+  observacao: texto(2000),
+  atividadeId: texto(40),
+  ordem: z.preprocess(vazio, z.coerce.number().int().min(0).max(9999).nullable()),
+})
+
+const atualizar = () => revalidatePath('/sistema', 'layout')
+
+export async function salvarPostagem(id: string | null, _e: EstadoForm, dados: FormData): Promise<EstadoForm> {
+  const usuario = await exigirAtividadesAction()
+  const r = esquema.safeParse(Object.fromEntries(dados))
+  if (!r.success) return { erro: r.error.issues[0].message }
+  const data = lerData(r.data.data)
+  if (!data) return { erro: 'Data inválida.' }
+  const campos = {
+    titulo: r.data.titulo,
+    data,
+    formato: r.data.formato,
+    legenda: r.data.legenda,
+    observacao: r.data.observacao,
+    atividadeId: r.data.atividadeId,
+    ordem: r.data.ordem ?? 0,
+  }
+  if (id) {
+    await db.postagem.update({ where: { id }, data: campos })
+    await auditar({ usuario, acao: 'ALTERAR', entidade: 'Postagem', entidadeId: id, resumo: `Alterou o post "${campos.titulo}"` })
+    atualizar()
+    redirect(`/sistema/instagram/${id}?salvo=1`)
+  }
+  const novo = await db.postagem.create({ data: { ...campos, criadoPorNome: usuario.nome } })
+  await auditar({ usuario, acao: 'CRIAR', entidade: 'Postagem', entidadeId: novo.id, resumo: `Criou o post "${campos.titulo}"` })
+  atualizar()
+  redirect(`/sistema/instagram/${novo.id}#arquivos`)
+}
+
+/** Depois que o navegador enviou o arquivo ao Blob: confere que ele existe e guarda. */
+export async function registrarArquivo(postagemId: string, arquivo: { pathname: string; nome: string }): Promise<{ erro?: string }> {
+  const usuario = await exigirAtividadesAction()
+  if (!pertenceAoPost(arquivo.pathname, postagemId)) return { erro: 'Arquivo não pertence a este post.' }
+  const post = await db.postagem.findUnique({ where: { id: postagemId }, select: { ativo: true, titulo: true, _count: { select: { arquivos: true } } } })
+  if (!post?.ativo) return { erro: 'Post não encontrado.' }
+  if (post._count.arquivos >= MAXIMO_ARQUIVOS) return { erro: `Máximo de ${MAXIMO_ARQUIVOS} arquivos por post.` }
+  let info
+  try {
+    info = await head(arquivo.pathname)
+  } catch {
+    return { erro: 'O arquivo não chegou ao armazenamento. Tente de novo.' }
+  }
+  const erro = erroDoArquivo(info.contentType, info.size)
+  if (erro) {
+    await del(arquivo.pathname).catch(() => {})
+    return { erro }
+  }
+  const ultimo = await db.arquivoPostagem.findFirst({ where: { postagemId }, orderBy: { ordem: 'desc' }, select: { ordem: true } })
+  await db.arquivoPostagem.upsert({
+    where: { pathname: arquivo.pathname },
+    update: {},
+    create: { postagemId, pathname: arquivo.pathname, nome: arquivo.nome.slice(0, 200), tipo: info.contentType, tamanho: info.size, ordem: (ultimo?.ordem ?? 0) + 1 },
+  })
+  await auditar({ usuario, acao: 'ALTERAR', entidade: 'Postagem', entidadeId: postagemId, resumo: `Anexou "${arquivo.nome.slice(0, 80)}" ao post "${post.titulo}"` })
+  atualizar()
+  return {}
+}
+
+/** Muda a ordem no carrossel (troca com o vizinho). */
+export async function moverArquivo(id: string, direcao: 'subir' | 'descer', _e: EstadoForm, _d: FormData): Promise<EstadoForm> {
+  await exigirAtividadesAction()
+  const a = await db.arquivoPostagem.findUnique({ where: { id } })
+  if (!a) return { erro: 'Arquivo não encontrado.' }
+  const lista = await db.arquivoPostagem.findMany({ where: { postagemId: a.postagemId }, orderBy: [{ ordem: 'asc' }, { criadoEm: 'asc' }], select: { id: true } })
+  const i = lista.findIndex((x) => x.id === id)
+  const j = direcao === 'subir' ? i - 1 : i + 1
+  if (j < 0 || j >= lista.length) return null
+  ;[lista[i], lista[j]] = [lista[j], lista[i]]
+  await db.$transaction(lista.map((x, k) => db.arquivoPostagem.update({ where: { id: x.id }, data: { ordem: k + 1 } })))
+  atualizar()
+  return null
+}
+
+export async function removerArquivo(id: string, _e: EstadoForm, _d: FormData): Promise<EstadoForm> {
+  const usuario = await exigirAtividadesAction()
+  const a = await db.arquivoPostagem.findUnique({ where: { id }, include: { postagem: { select: { titulo: true } } } })
+  if (!a) return { erro: 'Arquivo não encontrado.' }
+  await del(a.pathname).catch(() => {})
+  await db.arquivoPostagem.delete({ where: { id } })
+  await auditar({ usuario, acao: 'ALTERAR', entidade: 'Postagem', entidadeId: a.postagemId, resumo: `Removeu "${a.nome}" do post "${a.postagem.titulo}"` })
+  atualizar()
+  return { ok: 'Arquivo removido.' }
+}
+
+/**
+ * "Postado": anota quem e quando. Se todos os posts da atividade ficaram
+ * postados, a atividade (pendência) também é marcada como feita.
+ */
+export async function marcarPostada(id: string, _e: EstadoForm, _d: FormData): Promise<EstadoForm> {
+  const usuario = await exigirAtividadesAction()
+  const p = await db.postagem.findUnique({ where: { id } })
+  if (!p?.ativo) return { erro: 'Post não encontrado.' }
+  if (p.postadaEm) return { erro: 'Este post já está marcado como postado.' }
+  await db.postagem.update({ where: { id }, data: { postadaEm: new Date(), postadaPorNome: usuario.nome } })
+  let fechouAtividade = false
+  if (p.atividadeId) {
+    const faltam = await db.postagem.count({ where: { atividadeId: p.atividadeId, ativo: true, postadaEm: null } })
+    const atividade = await db.atividade.findUnique({ where: { id: p.atividadeId }, select: { feitaEm: true, repetirDias: true, ativo: true } })
+    if (faltam === 0 && atividade?.ativo && !atividade.feitaEm && !atividade.repetirDias) {
+      await db.atividade.update({ where: { id: p.atividadeId }, data: { feitaEm: new Date(), feitaPorNome: usuario.nome, resultado: 'Postado no Instagram.' } })
+      fechouAtividade = true
+    }
+  }
+  await auditar({ usuario, acao: 'ALTERAR', entidade: 'Postagem', entidadeId: id, resumo: `Marcou como postado: "${p.titulo}"` })
+  atualizar()
+  redirect(`/sistema/instagram/${id}?postado=${fechouAtividade ? 'atividade' : '1'}`)
+}
+
+export async function desfazerPostada(id: string, _e: EstadoForm, _d: FormData): Promise<EstadoForm> {
+  const usuario = await exigirAtividadesAction()
+  const p = await db.postagem.update({ where: { id }, data: { postadaEm: null, postadaPorNome: null } })
+  await auditar({ usuario, acao: 'ALTERAR', entidade: 'Postagem', entidadeId: id, resumo: `Desfez "postado" de "${p.titulo}"` })
+  atualizar()
+  return { ok: 'Voltou para "a postar".' }
+}
+
+/** Exclui o post e apaga as imagens do armazenamento (não fica cobrando espaço). */
+export async function excluirPostagem(id: string, _e: EstadoForm, _d: FormData): Promise<EstadoForm> {
+  const usuario = await exigirAtividadesAction()
+  const arquivos = await db.arquivoPostagem.findMany({ where: { postagemId: id }, select: { pathname: true } })
+  if (arquivos.length) await del(arquivos.map((a) => a.pathname)).catch(() => {})
+  const p = await db.$transaction(async (tx) => {
+    await tx.arquivoPostagem.deleteMany({ where: { postagemId: id } })
+    return tx.postagem.update({ where: { id }, data: { ativo: false } })
+  })
+  await auditar({ usuario, acao: 'ALTERAR', entidade: 'Postagem', entidadeId: id, resumo: `Excluiu o post "${p.titulo}"` })
+  atualizar()
+  redirect('/sistema/instagram')
+}
+
+/** Cria um registro por post do plano de 90 dias, na data prevista (ids fixos: não duplica). */
+export async function criarPostsDoPlano(_e: EstadoForm, _d: FormData): Promise<EstadoForm> {
+  const usuario = await exigirAtividadesAction()
+  const existentes = new Set(
+    (await db.atividade.findMany({ where: { id: { in: POSTS_PLANO.map((p) => p.atividade) } }, select: { id: true } })).map((a) => a.id),
+  )
+  const r = await db.postagem.createMany({
+    skipDuplicates: true,
+    data: POSTS_PLANO.map((p) => ({
+      id: p.id,
+      atividadeId: existentes.has(p.atividade) ? p.atividade : null,
+      data: lerData(p.data)!,
+      ordem: p.ordem,
+      titulo: p.titulo,
+      observacao: p.observacao,
+      criadoPorNome: 'Plano de 90 dias',
+    })),
+  })
+  await auditar({ usuario, acao: 'CRIAR', entidade: 'Postagem', resumo: `Criou ${r.count} posts do plano de 90 dias` })
+  atualizar()
+  return { ok: r.count ? `${r.count} posts criados nas datas do plano. Agora é só anexar as imagens e a legenda de cada um.` : 'Os posts do plano já estavam criados.' }
+}
