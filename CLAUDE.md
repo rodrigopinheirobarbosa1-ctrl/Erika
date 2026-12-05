@@ -47,6 +47,12 @@ dev: explicar passos em português, bem detalhados. Nada roda no computador dele
   por data em `src/lib/atividades.ts`; repetição cria a próxima ao concluir; "próximo
   passo" = `desdobradaDeId`. Plano de 90 dias em `src/lib/plano-90-dias.ts`, importado
   pelo botão (ids fixos `plano90-*`, não duplica). Psicóloga, TOTAL e secretária veem.
+- Posts do Instagram (`Postagem`/`ArquivoPostagem`, tela `/sistema/instagram`): imagens e
+  legenda prontas para a psicóloga postar, na data prevista. Arquivos no Vercel Blob
+  PRIVADO (`erika-posts-instagram`, gru1): envio direto do navegador (`/api/postagens/upload`
+  só autoriza) e leitura só logado (`/api/postagens/arquivo/[id]`). Excluir post apaga os
+  arquivos do Blob. "Postado" fecha a atividade quando todos os posts dela foram postados.
+  Posts do plano de 90 dias com ids fixos `plano90-ig*` (`POSTS_PLANO`).
 - Enums do Prisma: usar os nomes (`'PRESENCIAL'`), valores em CENTAVOS, datas de calendário à meia-noite UTC.
 - O repositório é PÚBLICO: nunca commitar dados reais, documentos ou chaves.
 - Divulgação de psicólogo (CFP): sempre mostrar nome + CRP; não usar depoimentos de
