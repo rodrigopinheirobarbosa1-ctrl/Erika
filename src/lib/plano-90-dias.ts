@@ -37,7 +37,7 @@ export const FRENTES: FrentePlano[] = [
 /** Posts semanais do calendário (segunda = educação, quarta = método, sexta = maternidade real). */
 const SEMANAS: [string, string, string, string][] = [
   // [segunda-feira da semana, educação, método, maternidade real]
-  ['2026-12-28', 'Planejamento familiar: pensar antes de engravidar', 'Online, presencial ou em casa: qual formato escolher', 'O puerpério não é só alegria — e isso é esperado'],
+  ['2026-12-28', 'Planejamento familiar: pensar antes de engravidar', 'Online, presencial ou domiciliar: qual formato escolher', 'O puerpério não é só alegria — e isso é esperado'],
   ['2027-01-04', 'Reprodução assistida: o desgaste emocional do tratamento', 'Como preparo cada encontro do acompanhamento', 'Culpa materna: de onde vem esse sentimento'],
   ['2027-01-11', 'Depressão pós-parto: sinais que pedem atenção', 'Adoção: a parentalidade que começa antes do encontro', 'Voltar ao trabalho depois da licença'],
   ['2027-01-18', 'Medo do parto: o que a psicologia pode fazer', 'O papel do pai e da rede de apoio no puerpério', 'Amamentação: quando amamentar dói e a cabeça pesa'],
@@ -63,15 +63,17 @@ const posts: AtividadePlano[] = SEMANAS.map(([seg, edu, met, real], i) => ({
   detalhe: `Segunda — Educação: ${edu}\nQuarta — Método: ${met}\nSexta — Maternidade real: ${real}\nStories na terça e na quinta: bastidor, caixinha de perguntas, resposta a dúvida.\n\n${ASSINATURA}\n${CHECKLIST}`,
 }))
 
+// Ordem do documento de entrega (dez/2026): o diferencial aparece cedo e os
+// posts 4 e 6 são carrosséis. Datas do plano (antes de divulgar o perfil, dia 26).
 const lancamento: [string, string, string][] = [
   ['2026-12-12', 'Post 1 — Apresentação', 'Quem é, o que faz, para quem, CRP. Sem currículo longo.'],
-  ['2026-12-14', 'Post 2 — O que é psicologia perinatal', 'Define o campo (do desejo de engravidar ao primeiro ano do bebê) e mostra que existe demanda antes do problema aparecer. Pode citar a Lei 14.721/2023 (assistência psicológica no pré-natal e puerpério).'],
-  ['2026-12-15', 'Post 3 — Atendimento em casa', 'O diferencial explicado como solução, não como curiosidade: mãe de recém-nascido não consegue sair de casa nas primeiras semanas.'],
-  ['2026-12-16', 'Post 4 — Pré-natal psicológico', 'O que é, quando começa, o que se trabalha, quantos encontros.'],
-  ['2026-12-17', 'Post 5 — Ansiedade na gravidez', 'O que é esperado e quando vale procurar ajuda.'],
-  ['2026-12-18', 'Post 6 — Maternidade real', 'Expectativa x realidade, sem romantizar e sem dramatizar.'],
-  ['2026-12-21', 'Post 7 — Luto perinatal', 'A perda que a sociedade não reconhece. Conteúdo delicado, alto impacto.'],
-  ['2026-12-22', 'Post 8 — Rede de apoio', 'Como pai, avós e amigos podem ajudar de verdade.'],
+  ['2026-12-14', 'Post 2 — Atendimento domiciliar', 'O diferencial explicado como solução, não como curiosidade: no puerpério, sair de casa com o recém-nascido é difícil.'],
+  ['2026-12-15', 'Post 3 — Maternidade real', 'Expectativa x realidade, sem romantizar e sem dramatizar. Post de identificação.'],
+  ['2026-12-16', 'Post 4 — Carrossel: o que é psicologia perinatal', 'Define o campo (do desejo de engravidar ao primeiro ano do bebê), para quem é e quando procurar. 4 slides.'],
+  ['2026-12-17', 'Post 5 — Pré-natal psicológico', 'O que é, quando começa, o que se trabalha.'],
+  ['2026-12-18', 'Post 6 — Carrossel: rede de apoio', 'Como pai, avós e amigos podem ajudar de verdade. 4 slides.'],
+  ['2026-12-21', 'Post 7 — Ansiedade na gravidez', 'O que é esperado e quando vale procurar ajuda.'],
+  ['2026-12-22', 'Post 8 — Luto perinatal', 'A perda que a sociedade não reconhece. Conteúdo delicado: sem imagem de bebê, sem tom de superação.'],
   ['2026-12-23', 'Post 9 — Como agendar', 'Formatos, passo a passo do primeiro contato, link do site (erikadiaspsi.com.br).'],
 ]
 
@@ -81,10 +83,10 @@ export const ATIVIDADES: AtividadePlano[] = [
   { id: 'plano90-a02', frente: 'plano90-f1', data: '2026-12-05', titulo: 'Definir o objetivo principal dos próximos 3 meses', detalhe: 'Escrever em uma frase. Sugestão do plano: ser encontrada por cerca de 40 mulheres de Brasília por trimestre, no momento em que estão procurando.' },
   { id: 'plano90-a03', frente: 'plano90-f1', data: '2026-12-07', titulo: 'Marcar sessão de fotos profissional', detalhe: 'Rosto visível, fundo neutro. A foto vai para o perfil do Instagram (em saúde, rosto real gera mais confiança que ilustração).' },
   { id: 'plano90-a04', frente: 'plano90-f1', data: '2026-12-08', titulo: 'Trocar o link da bio para o site (agendamento)', detalhe: 'Hoje o único link é o grupo de WhatsApp (comunidade, não agendamento). Link principal: erikadiaspsi.com.br — ali tem o botão de WhatsApp e o formulário. Testar pelo celular depois de trocar.' },
-  { id: 'plano90-a05', frente: 'plano90-f1', data: '2026-12-08', titulo: 'Reescrever a bio em 5 linhas', detalhe: 'Érika Dias | Psicóloga | CRP 01/31768\nPsicologia perinatal e parentalidade\nGestante, puerpério e rede de apoio\nBrasília · online · atendimento em casa\nAgende pelo link' },
+  { id: 'plano90-a05', frente: 'plano90-f1', data: '2026-12-08', titulo: 'Reescrever a bio em 5 linhas', detalhe: 'Érika Dias | Psicóloga | CRP 01/31768\nPsicologia perinatal e parentalidade\nGestante, puerpério e rede de apoio\nBrasília · online · atendimento domiciliar\nAgende pelo link' },
   { id: 'plano90-a06', frente: 'plano90-f1', data: '2026-12-09', titulo: 'Reduzir "seguindo" para menos de 200', detalhe: 'Hoje: 400 seguindo x 325 seguidores. A proporção invertida sugere conta em construção.' },
   { id: 'plano90-a07', frente: 'plano90-f1', data: '2026-12-09', titulo: 'Destaque "Método"', detalhe: 'Como funciona o pré-natal psicológico, quantos encontros, o que se trabalha. Objetivo: mostrar que existe um processo, não sessões soltas.' },
-  { id: 'plano90-a08', frente: 'plano90-f1', data: '2026-12-10', titulo: 'Destaque "Domiciliar"', detalhe: 'Como é o atendimento em casa, para quem faz sentido, como agendar. Tornar o diferencial concreto e sem mistério.' },
+  { id: 'plano90-a08', frente: 'plano90-f1', data: '2026-12-10', titulo: 'Destaque "Domiciliar"', detalhe: 'Como é o atendimento domiciliar (na casa da paciente), para quem faz sentido, como agendar. Tornar o diferencial concreto e sem mistério.' },
   { id: 'plano90-a09', frente: 'plano90-f1', data: '2026-12-10', titulo: 'Destaque "Dúvidas"', detalhe: 'Primeira vez na terapia, sigilo, frequência, formatos, convênio. Remover objeções antes do primeiro contato.' },
   { id: 'plano90-a10', frente: 'plano90-f1', data: '2026-12-11', titulo: 'Destaque "Sobre"', detalhe: 'Formação, trajetória, por que perinatal, CRP. Construir autoridade sem se promover contra colegas (só formação que de fato possui).' },
   { id: 'plano90-a11', frente: 'plano90-f1', data: '2026-12-11', titulo: 'Destaque "Rede"', detalhe: 'Conteúdo para pais e rede de apoio. Ampliar o público e alcançar quem decide a indicação.' },
@@ -103,7 +105,7 @@ export const ATIVIDADES: AtividadePlano[] = [
   { id: 'plano90-a15', frente: 'plano90-f3', data: '2026-12-28', titulo: 'Montar lista de 20 obstetras e doulas de Brasília', detalhe: 'Nome, contato, onde atende. Quem encaminha não é o público — é quem já tem o público.' },
   { id: 'plano90-a16', frente: 'plano90-f3', data: '2026-12-29', titulo: 'Mensagens-modelo de primeiro contato e de triagem', detalhe: 'Resposta em até 2 horas úteis. Triagem em 4 perguntas: momento (gestação, puerpério, tentante), cidade, formato preferido, urgência. Depois, convite ao agendamento — não deixar a conversa morrer no "vou ver e te aviso". (Os lembretes de sessão já estão no sistema, menu Lembretes.)' },
   { id: 'plano90-a17', frente: 'plano90-f3', data: '2026-12-30', titulo: 'Material de apresentação de 1 página para obstetras e doulas', detalhe: 'Apresentar o serviço e oferecer material para a sala de espera. Sem contrapartida financeira: o CFP proíbe pagar por encaminhamento.' },
-  { id: 'plano90-a18', frente: 'plano90-f3', data: '2027-01-02', titulo: 'Documentos: termo de consentimento, contrato terapêutico e termo domiciliar', detalhe: 'Contrato com frequência, duração, formato e política de faltas. Para atendimento em casa: termo específico com endereço e responsabilidade. (Recibo e prontuário já estão no sistema.)' },
+  { id: 'plano90-a18', frente: 'plano90-f3', data: '2027-01-02', titulo: 'Documentos: termo de consentimento, contrato terapêutico e termo domiciliar', detalhe: 'Contrato com frequência, duração, formato e política de faltas. Para atendimento domiciliar: termo específico com endereço e responsabilidade. (Recibo e prontuário já estão no sistema.)' },
   ...posts,
   // ------------------------------------------------------------------ Mês 2
   { id: 'plano90-a19', frente: 'plano90-f4', data: '2027-01-06', titulo: 'Contatar os primeiros 5 obstetras ou doulas da lista', detalhe: 'Enviar o material de apresentação e anotar a resposta no resultado desta atividade.' },

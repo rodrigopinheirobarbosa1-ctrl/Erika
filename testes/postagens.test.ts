@@ -58,3 +58,27 @@ test('posts do plano: 9 de lançamento + 27 semanais, ids únicos, ligados a ati
   const datas = POSTS_PLANO.map((p) => p.data)
   assert.deepEqual(datas, [...datas].sort())
 })
+
+import { POSTS_PACOTE } from '../src/lib/pacote-lancamento'
+
+test('pacote de lançamento: 9 posts + 5 destaques, regras do CFP nas legendas', () => {
+  assert.equal(POSTS_PACOTE.length, 14)
+  assert.equal(new Set(POSTS_PACOTE.map((p) => p.id)).size, 14)
+  const atividades = new Set(ATIVIDADES.map((a) => a.id))
+  for (const p of POSTS_PACOTE) {
+    assert.ok(atividades.has(p.atividade), p.atividade)
+    assert.ok(p.arquivos.length >= 1)
+    if (p.formato === 'CARROSSEL') assert.equal(p.arquivos.length, 4)
+    if (p.legenda) {
+      assert.ok(p.legenda.length <= 2200, `${p.titulo}: legenda longa demais`)
+      assert.match(p.legenda, /Psicóloga,? (\| )?CRP 01\/31768/, `${p.titulo}: legenda sem assinatura`)
+      assert.doesNotMatch(p.legenda, /atendimento em casa|R\$|desconto|promoção/i, p.titulo)
+    }
+  }
+  // Os 9 posts do feed seguem a ordem e as datas do plano.
+  const feed = POSTS_PACOTE.filter((p) => p.formato !== 'STORIES')
+  assert.deepEqual(feed.map((p) => p.id), [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `plano90-ig${n}`))
+  assert.deepEqual(feed.map((p) => p.data), [...feed.map((p) => p.data)].sort())
+  // Nada de "atendimento em casa" em lugar nenhum do plano.
+  for (const a of ATIVIDADES) assert.doesNotMatch(`${a.titulo} ${a.detalhe ?? ''}`, /em casa/i, a.id)
+})

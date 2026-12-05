@@ -9,7 +9,8 @@ import { exigirAtividadesAction } from '@/lib/auth'
 import { auditar } from '@/lib/audit'
 import { lerData } from '@/lib/formatos'
 import { FORMATOS, MAXIMO_ARQUIVOS, erroDoArquivo, pertenceAoPost } from '@/lib/postagens'
-import { POSTS_PLANO } from '@/lib/plano-90-dias'
+import { ATIVIDADES, POSTS_PLANO } from '@/lib/plano-90-dias'
+import { POSTS_PACOTE } from '@/lib/pacote-lancamento'
 import type { EstadoForm } from '@/components/form'
 
 const vazio = (v: unknown) => (typeof v === 'string' && v.trim() === '' ? null : v)
@@ -176,4 +177,54 @@ export async function criarPostsDoPlano(_e: EstadoForm, _d: FormData): Promise<E
   await auditar({ usuario, acao: 'CRIAR', entidade: 'Postagem', resumo: `Criou ${r.count} posts do plano de 90 dias` })
   atualizar()
   return { ok: r.count ? `${r.count} posts criados nas datas do plano. Agora é só anexar as imagens e a legenda de cada um.` : 'Os posts do plano já estavam criados.' }
+}
+
+/**
+ * Pacote de lançamento: aplica textos, datas e formatos do documento de entrega
+ * aos 9 posts e cria os 5 destaques (ids fixos). Post que já tem arquivo ou já
+ * foi postado não é tocado (a importação pode ser repetida sem estragar nada).
+ * Também atualiza o texto das atividades do plano ainda não feitas.
+ * Devolve, para cada post, se o navegador deve enviar as imagens.
+ */
+export async function aplicarPacoteLancamento(): Promise<{ erro?: string; posts?: { id: string; enviar: boolean }[] }> {
+  const usuario = await exigirAtividadesAction()
+  const ids = POSTS_PACOTE.map((p) => p.id)
+  const existentes = await db.postagem.findMany({ where: { id: { in: ids } }, select: { id: true, ativo: true, postadaEm: true, _count: { select: { arquivos: true } } } })
+  const porId = new Map(existentes.map((p) => [p.id, p]))
+  const atividadesExistentes = new Set(
+    (await db.atividade.findMany({ where: { id: { in: [...POSTS_PACOTE.map((p) => p.atividade), ...ATIVIDADES.map((a) => a.id)] } }, select: { id: true } })).map((a) => a.id),
+  )
+  const resultado: { id: string; enviar: boolean }[] = []
+  await db.$transaction(async (tx) => {
+    for (const p of POSTS_PACOTE) {
+      const atual = porId.get(p.id)
+      const intocavel = atual && (atual.postadaEm || atual._count.arquivos > 0)
+      resultado.push({ id: p.id, enviar: !intocavel })
+      if (intocavel) continue
+      const campos = {
+        titulo: p.titulo,
+        data: lerData(p.data)!,
+        ordem: p.ordem,
+        formato: p.formato,
+        legenda: p.legenda,
+        observacao: p.observacao,
+        atividadeId: atividadesExistentes.has(p.atividade) ? p.atividade : null,
+        ativo: true,
+      }
+      if (atual) await tx.postagem.update({ where: { id: p.id }, data: campos })
+      else await tx.postagem.create({ data: { id: p.id, ...campos, criadoPorNome: 'Pacote de lançamento' } })
+    }
+    // Atividades do plano ainda não feitas: título e "como fazer" da versão atual do plano.
+    for (const a of ATIVIDADES) {
+      if (!atividadesExistentes.has(a.id)) continue
+      await tx.atividade.updateMany({ where: { id: a.id, feitaEm: null }, data: { titulo: a.titulo, detalhe: a.detalhe ?? null } })
+    }
+    // Posts semanais ainda não postados e sem imagem: título da versão atual do plano.
+    for (const p of POSTS_PLANO.filter((x) => !ids.includes(x.id))) {
+      await tx.postagem.updateMany({ where: { id: p.id, postadaEm: null, arquivos: { none: {} } }, data: { titulo: p.titulo, observacao: p.observacao } })
+    }
+  })
+  await auditar({ usuario, acao: 'ALTERAR', entidade: 'Postagem', resumo: `Aplicou o pacote de lançamento do Instagram (${resultado.filter((r) => r.enviar).length} posts preparados)` })
+  atualizar()
+  return { posts: resultado }
 }

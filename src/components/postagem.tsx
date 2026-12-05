@@ -4,7 +4,9 @@ import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { upload } from '@vercel/blob/client'
 import { caminhoNoBlob, erroDoArquivo, TIPOS_PERMITIDOS } from '@/lib/postagens'
-import { registrarArquivo } from '@/app/sistema/(restrito)/instagram/actions'
+import { unzipSync } from 'fflate'
+import { aplicarPacoteLancamento, registrarArquivo } from '@/app/sistema/(restrito)/instagram/actions'
+import { POSTS_PACOTE } from '@/lib/pacote-lancamento'
 
 // Alguns celulares não informam o tipo de foto HEIC/vídeo MOV: deduz pela extensão.
 function tipoDoArquivo(f: File): string {
@@ -14,6 +16,27 @@ function tipoDoArquivo(f: File): string {
 }
 
 type Andamento = { nome: string; pct: number; erro?: string; pronto?: boolean }
+
+/** Envia um arquivo direto ao Blob (privado) e registra no post. Devolve o erro, se houver. */
+async function enviarArquivo(postagemId: string, f: File, tipo: string, progresso: (pct: number) => void): Promise<string | null> {
+  try {
+    const r = await upload(caminhoNoBlob(postagemId, f.name, tipo), f, {
+      access: 'private',
+      handleUploadUrl: '/api/postagens/upload',
+      clientPayload: postagemId,
+      contentType: tipo,
+      multipart: f.size > 20 * 1024 * 1024,
+      onUploadProgress: (p) => progresso(Math.round(p.percentage)),
+      // Sem resposta em 3 min (ou 15 min para vídeo grande), desiste e avisa.
+      abortSignal: AbortSignal.timeout(f.size > 20 * 1024 * 1024 ? 15 * 60_000 : 3 * 60_000),
+    })
+    const salvo = await registrarArquivo(postagemId, { pathname: r.pathname, nome: f.name })
+    return salvo.erro ?? null
+  } catch (e) {
+    if (e instanceof Error && (e.name === 'TimeoutError' || e.name === 'AbortError')) return 'o envio demorou demais; confira a internet e tente de novo'
+    return e instanceof Error ? e.message : 'Falhou o envio.'
+  }
+}
 
 /** Escolher imagens/vídeos do computador ou do celular e enviar para o post. */
 export function EnviarArquivos({ postagemId }: { postagemId: string }) {
@@ -37,20 +60,8 @@ export function EnviarArquivos({ postagemId }: { postagemId: string }) {
         muda(i, { erro })
         continue
       }
-      try {
-        const r = await upload(caminhoNoBlob(postagemId, f.name, tipo), f, {
-          access: 'private',
-          handleUploadUrl: '/api/postagens/upload',
-          clientPayload: postagemId,
-          contentType: tipo,
-          multipart: f.size > 20 * 1024 * 1024,
-          onUploadProgress: (p) => muda(i, { pct: Math.round(p.percentage) }),
-        })
-        const salvo = await registrarArquivo(postagemId, { pathname: r.pathname, nome: f.name })
-        muda(i, salvo.erro ? { erro: salvo.erro } : { pct: 100, pronto: true })
-      } catch (e) {
-        muda(i, { erro: e instanceof Error ? e.message : 'Falhou o envio.' })
-      }
+      const erroEnvio = await enviarArquivo(postagemId, f, tipo, (pct) => muda(i, { pct }))
+      muda(i, erroEnvio ? { erro: erroEnvio } : { pct: 100, pronto: true })
     }
     setEnviando(false)
     if (campo.current) campo.current.value = ''
@@ -173,6 +184,100 @@ export function SalvarArquivos({ arquivos }: { arquivos: { id: string; nome: str
         </button>
       )}
       {estado === 'erro' && <span className="text-sm text-red-700">Não consegui preparar. Use os botões “baixar” de cada imagem.</span>}
+    </div>
+  )
+}
+
+type LinhaPacote = { id: string; titulo: string; estado: 'aguardando' | 'enviando' | 'pronto' | 'pulado' | 'erro'; detalhe?: string }
+
+/** Lê o .zip do pacote no navegador e põe cada imagem no post certo, na ordem. */
+export function ImportarPacote() {
+  const router = useRouter()
+  const [linhas, setLinhas] = useState<LinhaPacote[]>([])
+  const [rodando, setRodando] = useState(false)
+  const [aviso, setAviso] = useState<{ tom: 'erro' | 'ok'; texto: string } | null>(null)
+
+  async function importar(arquivo: File | undefined) {
+    if (!arquivo) return
+    setAviso(null)
+    setRodando(true)
+    try {
+      // 1. Abre o .zip aqui mesmo (nada sai do aparelho até o envio de cada imagem).
+      const conteudo = unzipSync(new Uint8Array(await arquivo.arrayBuffer()), { filter: (f) => /\.(png|jpe?g)$/i.test(f.name) && !f.name.includes('__MACOSX') })
+      const nomes = Object.keys(conteudo)
+      const achar = (caminho: string) => nomes.find((n) => n === caminho || n.endsWith('/' + caminho))
+      const faltando = POSTS_PACOTE.flatMap((p) => p.arquivos).filter((c) => !achar(c))
+      if (faltando.length === POSTS_PACOTE.flatMap((p) => p.arquivos).length) {
+        setAviso({ tom: 'erro', texto: 'Este .zip não parece ser o pacote de imagens da entrega (pastas 02 a 05). Nada foi alterado.' })
+        return
+      }
+      // 2. Textos, datas e formatos de cada post (no servidor).
+      const r = await aplicarPacoteLancamento()
+      if (r.erro || !r.posts) {
+        setAviso({ tom: 'erro', texto: r.erro ?? 'Não consegui aplicar os textos.' })
+        return
+      }
+      const enviar = new Map(r.posts.map((p) => [p.id, p.enviar]))
+      const lista: LinhaPacote[] = POSTS_PACOTE.map((p) => ({ id: p.id, titulo: p.titulo, estado: enviar.get(p.id) ? 'aguardando' : 'pulado', detalhe: enviar.get(p.id) ? undefined : 'já tinha imagens ou já foi postado — deixei como estava' }))
+      setLinhas(lista)
+      const muda = (id: string, m: Partial<LinhaPacote>) => setLinhas((l) => l.map((x) => (x.id === id ? { ...x, ...m } : x)))
+      // 3. Imagens, uma por vez, na ordem do carrossel.
+      let erros = 0
+      for (const p of POSTS_PACOTE) {
+        if (!enviar.get(p.id)) continue
+        muda(p.id, { estado: 'enviando' })
+        let problema: string | null = null
+        for (const [i, caminho] of p.arquivos.entries()) {
+          const nome = achar(caminho)
+          if (!nome) {
+            problema = `faltou no .zip: ${caminho}`
+            continue
+          }
+          const f = new File([conteudo[nome]], caminho.split('/').slice(-2).join('-'), { type: 'image/png' })
+          muda(p.id, { detalhe: `imagem ${i + 1} de ${p.arquivos.length}` })
+          const erro = await enviarArquivo(p.id, f, 'image/png', () => {})
+          if (erro) {
+            problema = erro
+            break
+          }
+        }
+        if (problema) erros++
+        muda(p.id, problema ? { estado: 'erro', detalhe: problema } : { estado: 'pronto', detalhe: `${p.arquivos.length} imagem(ns)` })
+      }
+      setAviso(
+        erros
+          ? { tom: 'erro', texto: `Terminei com ${erros} problema(s) (veja abaixo). Os posts que deram certo já estão prontos; para refazer um post com erro, remova as imagens dele e importe de novo.` }
+          : { tom: 'ok', texto: 'Pronto! Textos, datas e imagens no lugar. Confira os posts na lista.' },
+      )
+      router.refresh()
+    } catch {
+      setAviso({ tom: 'erro', texto: 'Não consegui abrir o arquivo. Confira se é o .zip do pacote de imagens.' })
+    } finally {
+      setRodando(false)
+    }
+  }
+
+  return (
+    <div>
+      <label className={`btn-primario cursor-pointer ${rodando ? 'pointer-events-none opacity-60' : ''}`}>
+        {rodando ? 'Importando... não feche esta tela' : 'Escolher o .zip das imagens'}
+        <input type="file" accept=".zip,application/zip" className="sr-only" disabled={rodando} onChange={(e) => importar(e.target.files?.[0])} />
+      </label>
+      {aviso && (
+        <p className={`mt-3 rounded-lg px-4 py-3 text-sm ${aviso.tom === 'erro' ? 'border border-red-200 bg-red-50 text-red-800' : 'border border-emerald-200 bg-emerald-50 text-emerald-800'}`}>{aviso.texto}</p>
+      )}
+      {linhas.length > 0 && (
+        <ul className="mt-4 divide-y divide-stone-100 text-sm">
+          {linhas.map((l) => (
+            <li key={l.id} className="flex items-center justify-between gap-2 py-2">
+              <span className="text-stone-700">{l.titulo}</span>
+              <span className={l.estado === 'erro' ? 'text-red-700' : l.estado === 'pronto' ? 'text-emerald-700' : 'text-stone-500'}>
+                {{ aguardando: 'na fila', enviando: 'enviando', pronto: '✓', pulado: '—', erro: '✗' }[l.estado]} {l.detalhe}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   )
 }

@@ -66,9 +66,12 @@ export default async function Instagram() {
         titulo="Posts do Instagram"
         descricao="Imagens e legendas prontas, na ordem e na data de postar. Abra no celular, salve, copie a legenda e poste."
         acoes={
-          <LinkBotao href="/sistema/instagram/novo" variante="primario">
-            + Novo post
-          </LinkBotao>
+          <>
+            <LinkBotao href="/sistema/instagram/novo" variante="primario">
+              + Novo post
+            </LinkBotao>
+            <LinkBotao href="/sistema/instagram/importar">Importar pacote</LinkBotao>
+          </>
         }
       />
       {total === 0 && (

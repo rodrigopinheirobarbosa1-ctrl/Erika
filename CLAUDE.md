@@ -57,7 +57,11 @@ navegador), juntar ao ramo de produção e AVISAR o que foi ao ar.
   PRIVADO (`erika-posts-instagram`, gru1): envio direto do navegador (`/api/postagens/upload`
   só autoriza) e leitura só logado (`/api/postagens/arquivo/[id]`). Excluir post apaga os
   arquivos do Blob. "Postado" fecha a atividade quando todos os posts dela foram postados.
-  Posts do plano de 90 dias com ids fixos `plano90-ig*` (`POSTS_PLANO`).
+  Posts do plano de 90 dias com ids fixos `plano90-ig*` (`POSTS_PLANO`). Pacote de lançamento
+  (documento de entrega dez/2026: 9 posts + 5 destaques, legendas, datas e caminhos das
+  imagens) em `src/lib/pacote-lancamento.ts`; as IMAGENS não vão para o repositório: a tela
+  `/sistema/instagram/importar` abre o .zip no navegador e envia cada uma ao post certo.
+  Nunca escrever "atendimento em casa" (ambíguo): "atendimento domiciliar".
 - Enums do Prisma: usar os nomes (`'PRESENCIAL'`), valores em CENTAVOS, datas de calendário à meia-noite UTC.
 - O repositório é PÚBLICO: nunca commitar dados reais, documentos ou chaves.
 - Divulgação de psicólogo (CFP): sempre mostrar nome + CRP; não usar depoimentos de
