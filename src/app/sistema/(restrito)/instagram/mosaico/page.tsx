@@ -70,7 +70,7 @@ export default async function Mosaico() {
           <li>Poste na ordem: Post 1, depois 2, 3… até o 9. O Instagram põe o mais novo em cima à esquerda.</li>
           <li>Baixe as imagens por aqui (depois de aplicar o mosaico) e poste sem recortar nem filtrar.</li>
           <li>Se algum já tinha sido postado sem o mosaico, apague no Instagram e poste de novo, na ordem.</li>
-          <li>Depois dos 9, os próximos posts entram de 3 em 3 (uma linha inteira), senão o desenho se desloca.</li>
+          <li>Depois dos 9, pode postar um por vez. Cada post novo empurra a grade uma casa e o desenho fica torto por uns dias; quando completar 3 novos (uma linha inteira), ele volta a se encaixar, uma linha mais para baixo.</li>
         </ol>
       </Cartao>
     </div>

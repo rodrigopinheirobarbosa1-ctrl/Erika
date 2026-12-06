@@ -78,8 +78,8 @@ publique" (vale por cima do "não publique sem eu confirmar" das instruções de
   (vetor traçado com potrace, `mosaico-desenho.ts`) dividido em 9, um pedaço na 1ª imagem
   de cada post `plano90-ig1..9`, na faixa 3:4 visível na grade; Post 9 em cima à esquerda.
   O botão lê o original no Blob, aplica com `sharp` no servidor, grava a nova
-  (`mosaico-*`) e apaga a antiga; pode repetir (pula quem já tem). Depois dos 9, posts
-  de 3 em 3, senão o desenho se desloca.
+  (`mosaico-*`) e apaga a antiga; pode repetir (pula quem já tem). Depois dos 9, pode postar
+  um por vez: o desenho fica torto até completar cada linha de 3 novos e volta a encaixar.
 - Enums do Prisma: usar os nomes (`'PRESENCIAL'`), valores em CENTAVOS, datas de calendário à meia-noite UTC.
 - O repositório é PÚBLICO: nunca commitar dados reais, documentos ou chaves.
 - Divulgação de psicólogo (CFP): sempre mostrar nome + CRP; não usar depoimentos de
