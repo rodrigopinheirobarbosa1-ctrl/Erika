@@ -2,13 +2,14 @@
 
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
-import { del, head } from '@vercel/blob'
+import { del, get, head, put } from '@vercel/blob'
 import { z } from 'zod'
 import { db } from '@/lib/db'
 import { exigirAtividadesAction } from '@/lib/auth'
 import { auditar } from '@/lib/audit'
 import { lerData } from '@/lib/formatos'
-import { FORMATOS, MAXIMO_ARQUIVOS, erroDoArquivo, pertenceAoPost } from '@/lib/postagens'
+import { FORMATOS, MAXIMO_ARQUIVOS, caminhoNoBlob, erroDoArquivo, pertenceAoPost } from '@/lib/postagens'
+import { POSTS_MOSAICO, PREFIXO_MOSAICO, aplicarMosaico } from '@/lib/mosaico'
 import { ATIVIDADES, POSTS_PLANO } from '@/lib/plano-90-dias'
 import { POSTS_PACOTE } from '@/lib/pacote-lancamento'
 import type { EstadoForm } from '@/components/form'
@@ -231,4 +232,56 @@ export async function aplicarPacoteLancamento(): Promise<{ erro?: string; posts?
   await auditar({ usuario, acao: 'ALTERAR', entidade: 'Postagem', resumo: `Aplicou o pacote de lançamento do Instagram (${resultado.filter((r) => r.enviar).length} posts preparados)` })
   atualizar()
   return { posts: resultado }
+}
+
+/**
+ * Mosaico da logo: troca a 1ª imagem de cada um dos 9 posts do pacote pela mesma
+ * imagem com o seu pedaço do monograma (ver src/lib/mosaico.ts). Lê o original no
+ * Blob, desenha aqui no servidor, grava a nova e só então apaga a antiga. Imagem
+ * que já tem o mosaico (nome começa com "mosaico-") fica como está: pode repetir.
+ */
+export async function aplicarMosaicoNosPosts(_e: EstadoForm, _d: FormData): Promise<EstadoForm> {
+  const usuario = await exigirAtividadesAction()
+  const feitos: number[] = []
+  const problemas: string[] = []
+  let jaTinham = 0
+  for (const [i, postagemId] of POSTS_MOSAICO.entries()) {
+    const numero = i + 1
+    const arquivo = await db.arquivoPostagem.findFirst({
+      where: { postagemId, postagem: { ativo: true } },
+      orderBy: [{ ordem: 'asc' }, { criadoEm: 'asc' }],
+      select: { id: true, pathname: true, nome: true, tipo: true },
+    })
+    if (!arquivo) {
+      problemas.push(`Post ${numero}: sem imagem`)
+      continue
+    }
+    if (arquivo.nome.startsWith(PREFIXO_MOSAICO)) {
+      jaTinham++
+      continue
+    }
+    if (!arquivo.tipo.startsWith('image/')) {
+      problemas.push(`Post ${numero}: a 1ª mídia não é imagem`)
+      continue
+    }
+    try {
+      const lido = await get(arquivo.pathname, { access: 'private' })
+      if (!lido || lido.statusCode !== 200 || !lido.stream) throw new Error('não achei a imagem no armazenamento')
+      const original = Buffer.from(await new Response(lido.stream).arrayBuffer())
+      const nova = await aplicarMosaico(original, numero)
+      const nome = `${PREFIXO_MOSAICO}${arquivo.nome.replace(/\.[a-z0-9]{2,5}$/i, '')}.png`.slice(0, 200)
+      const salvo = await put(caminhoNoBlob(postagemId, nome, 'image/png'), nova, { access: 'private', contentType: 'image/png', addRandomSuffix: true })
+      await db.arquivoPostagem.update({ where: { id: arquivo.id }, data: { pathname: salvo.pathname, nome, tipo: 'image/png', tamanho: nova.length } })
+      await del(arquivo.pathname).catch(() => {})
+      feitos.push(numero)
+    } catch (e) {
+      problemas.push(`Post ${numero}: ${e instanceof Error ? e.message : 'falhou'}`)
+    }
+  }
+  if (feitos.length) {
+    await auditar({ usuario, acao: 'ALTERAR', entidade: 'Postagem', entidadeId: POSTS_MOSAICO[0], resumo: `Aplicou o mosaico da logo nos posts ${feitos.join(', ')}` })
+    atualizar()
+  }
+  if (problemas.length) return { erro: `Apliquei em ${feitos.length} post(s). Problemas: ${problemas.join('; ')}.` }
+  return { ok: feitos.length ? `Pronto! Mosaico aplicado em ${feitos.length} post(s)${jaTinham ? ` (${jaTinham} já tinham)` : ''}.` : 'Os 9 posts já estavam com o mosaico.' }
 }

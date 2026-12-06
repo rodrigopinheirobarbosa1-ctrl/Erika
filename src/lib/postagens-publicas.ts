@@ -22,9 +22,14 @@ export const ehVideo = (tipo: string) => tipo.startsWith('video/')
 
 export const LIMITE_FEED = 12
 
-/** Ordem do plano: data prevista, depois posição no dia (o mais antigo primeiro). */
+/** Ordem do plano: data prevista, depois posição no dia (o mais antigo primeiro). Usada nos destaques. */
 export function ordemDoPlano<T extends { data: Date; ordem: number; id: string }>(posts: T[]): T[] {
   return [...posts].sort((a, b) => a.data.getTime() - b.data.getTime() || a.ordem - b.ordem || a.id.localeCompare(b.id))
+}
+
+/** Ordem do perfil do Instagram: o contrário do plano (o mais novo primeiro). */
+export function ordemDoInstagram<T extends { data: Date; ordem: number; id: string }>(posts: T[]): T[] {
+  return ordemDoPlano(posts).reverse()
 }
 
 export async function postsPublicados(): Promise<{ feed: PostPublico[]; destaques: PostPublico[] }> {
@@ -47,9 +52,11 @@ export async function postsPublicados(): Promise<{ feed: PostPublico[]; destaque
     })
     const publico = ({ data: _d, ordem: _o, ...p }: (typeof posts)[number]): PostPublico => ({ ...p, postadaEm: p.postadaEm!.toISOString() })
     return {
-      // Feed: os 12 postados mais recentemente, mostrados na ordem do plano
-      // (Post 1, Post 2, ...): o primeiro publicado aparece primeiro (pedido do usuário).
-      feed: ordemDoPlano(posts.filter((p) => p.formato !== 'STORIES').slice(0, LIMITE_FEED)).map(publico),
+      // Feed: os 12 postados mais recentemente, na MESMA ordem do perfil do Instagram
+      // (o último do plano em cima à esquerda), para o mosaico da logo aparecer igual
+      // no site (src/lib/mosaico.ts). Pelo plano, e não pela hora em que se tocou em
+      // "Postado", para não embaralhar quando vários são marcados juntos.
+      feed: ordemDoInstagram(posts.filter((p) => p.formato !== 'STORIES').slice(0, LIMITE_FEED)).map(publico),
       // Destaques: na ordem planejada (data prevista e posição no dia): "Método" primeiro.
       destaques: ordemDoPlano(posts.filter((p) => p.formato === 'STORIES')).map(publico),
     }

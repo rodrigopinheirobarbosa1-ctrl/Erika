@@ -72,6 +72,14 @@ publique" (vale por cima do "não publique sem eu confirmar" das instruções de
   só posts ATIVOS e marcados como POSTADO; imagens pela rota pública
   `/api/publico/postagens/[id]` (confere postado; o Blob segue privado). Home tem
   `revalidate` e as ações de post chamam `revalidatePath('/')`. Destaque: imagem 1 = capa.
+  Galeria do site na MESMA ordem do perfil do Instagram (o último do plano primeiro,
+  `ordemDoInstagram`), por causa do mosaico.
+  Mosaico da logo (`src/lib/mosaico.ts`, tela `/sistema/instagram/mosaico`): o monograma
+  (vetor traçado com potrace, `mosaico-desenho.ts`) dividido em 9, um pedaço na 1ª imagem
+  de cada post `plano90-ig1..9`, na faixa 3:4 visível na grade; Post 9 em cima à esquerda.
+  O botão lê o original no Blob, aplica com `sharp` no servidor, grava a nova
+  (`mosaico-*`) e apaga a antiga; pode repetir (pula quem já tem). Depois dos 9, posts
+  de 3 em 3, senão o desenho se desloca.
 - Enums do Prisma: usar os nomes (`'PRESENCIAL'`), valores em CENTAVOS, datas de calendário à meia-noite UTC.
 - O repositório é PÚBLICO: nunca commitar dados reais, documentos ou chaves.
 - Divulgação de psicólogo (CFP): sempre mostrar nome + CRP; não usar depoimentos de

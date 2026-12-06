@@ -71,6 +71,7 @@ export default async function Instagram() {
               + Novo post
             </LinkBotao>
             <LinkBotao href="/sistema/instagram/importar">Importar pacote</LinkBotao>
+            <LinkBotao href="/sistema/instagram/mosaico">Mosaico da logo</LinkBotao>
           </>
         }
       />
