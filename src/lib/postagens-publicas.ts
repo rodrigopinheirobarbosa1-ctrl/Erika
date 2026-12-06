@@ -4,7 +4,8 @@ import { db } from '@/lib/db'
 // Só entram os que a psicóloga marcou como POSTADO no sistema: o site mostra o
 // que já está no Instagram, nunca algo que ela ainda não publicou.
 
-export type ArquivoPublico = { id: string; tipo: string }
+/** `v` muda quando a imagem é trocada (ex.: mosaico): o endereço muda e o cache não mostra a antiga. */
+export type ArquivoPublico = { id: string; tipo: string; v: string }
 export type PostPublico = {
   id: string
   titulo: string
@@ -15,7 +16,14 @@ export type PostPublico = {
 }
 
 /** Endereço público da imagem (só responde para post marcado como postado). */
-export const urlArquivoPublico = (id: string) => `/api/publico/postagens/${id}`
+export const urlArquivoPublico = (a: ArquivoPublico) => `/api/publico/postagens/${a.id}?v=${a.v}`
+
+/** Versão curta do arquivo guardado (não expõe o caminho no armazenamento). */
+export function versaoDoArquivo(pathname: string): string {
+  let h = 5381
+  for (let i = 0; i < pathname.length; i++) h = ((h * 33) ^ pathname.charCodeAt(i)) >>> 0
+  return h.toString(36)
+}
 
 /** Tipos de arquivo que o site sabe mostrar. */
 export const ehVideo = (tipo: string) => tipo.startsWith('video/')
@@ -47,10 +55,14 @@ export async function postsPublicados(): Promise<{ feed: PostPublico[]; destaque
         postadaEm: true,
         data: true,
         ordem: true,
-        arquivos: { select: { id: true, tipo: true }, orderBy: [{ ordem: 'asc' }, { criadoEm: 'asc' }] },
+        arquivos: { select: { id: true, tipo: true, pathname: true }, orderBy: [{ ordem: 'asc' }, { criadoEm: 'asc' }] },
       },
     })
-    const publico = ({ data: _d, ordem: _o, ...p }: (typeof posts)[number]): PostPublico => ({ ...p, postadaEm: p.postadaEm!.toISOString() })
+    const publico = ({ data: _d, ordem: _o, ...p }: (typeof posts)[number]): PostPublico => ({
+      ...p,
+      postadaEm: p.postadaEm!.toISOString(),
+      arquivos: p.arquivos.map(({ pathname, ...a }) => ({ ...a, v: versaoDoArquivo(pathname) })),
+    })
     return {
       // Feed: os 12 postados mais recentemente, na MESMA ordem do perfil do Instagram
       // (o último do plano em cima à esquerda), para o mosaico da logo aparecer igual

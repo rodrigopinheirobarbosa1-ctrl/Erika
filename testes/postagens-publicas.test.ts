@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { dataPublica, ordemDoInstagram, ordemDoPlano, tituloPublico, urlArquivoPublico } from '../src/lib/postagens-publicas'
+import { dataPublica, ordemDoInstagram, ordemDoPlano, tituloPublico, urlArquivoPublico, versaoDoArquivo } from '../src/lib/postagens-publicas'
 import { POSTS_PACOTE } from '../src/lib/pacote-lancamento'
 
 test('título público tira o controle interno', () => {
@@ -19,7 +19,10 @@ test('data no horário de Brasília', () => {
 })
 
 test('imagem pública passa pela rota que confere se o post foi postado', () => {
-  assert.equal(urlArquivoPublico('abc'), '/api/publico/postagens/abc')
+  assert.equal(urlArquivoPublico({ id: 'abc', tipo: 'image/png', v: 'x1' }), '/api/publico/postagens/abc?v=x1')
+  // Imagem trocada (outro caminho no armazenamento) = outro endereço, sem cache velho.
+  assert.notEqual(versaoDoArquivo('postagens/p1/a-123.png'), versaoDoArquivo('postagens/p1/mosaico-a-456.png'))
+  assert.equal(versaoDoArquivo('postagens/p1/a.png'), versaoDoArquivo('postagens/p1/a.png'))
 })
 
 test('galeria na ordem do plano: o primeiro post aparece primeiro', () => {

@@ -108,10 +108,10 @@ export function InstagramSite({ feed, destaques, perfil }: { feed: PostPublico[]
 }
 
 function Miniatura({ arquivo, classe, sizes }: { arquivo: ArquivoPublico; classe: string; sizes: string }) {
-  if (ehVideo(arquivo.tipo)) return <video src={urlArquivoPublico(arquivo.id)} className={classe} muted playsInline preload="metadata" />
+  if (ehVideo(arquivo.tipo)) return <video src={urlArquivoPublico(arquivo)} className={classe} muted playsInline preload="metadata" />
   // Passa pelo otimizador de imagens: o navegador recebe uma cópia já reduzida
   // (nítida e leve) em vez do PNG original de 1080 px espremido em poucos pixels.
-  return <Image src={urlArquivoPublico(arquivo.id)} alt="" width={1080} height={1350} sizes={sizes} className={classe} />
+  return <Image src={urlArquivoPublico(arquivo)} alt="" width={1080} height={1350} sizes={sizes} className={classe} />
 }
 
 /** Trava a rolagem da página e fecha com Esc enquanto uma janela está aberta. */
@@ -188,11 +188,11 @@ function JanelaPost({
             {post.arquivos.map((a, i) => (
               <div key={a.id} className="h-full w-full shrink-0 snap-center">
                 {ehVideo(a.tipo) ? (
-                  <video src={urlArquivoPublico(a.id)} className="h-full w-full object-contain" controls playsInline />
+                  <video src={urlArquivoPublico(a)} className="h-full w-full object-contain" controls playsInline />
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
-                    src={urlArquivoPublico(a.id)}
+                    src={urlArquivoPublico(a)}
                     alt={`${tituloPublico(post.titulo)}${total > 1 ? ` (imagem ${i + 1} de ${total})` : ''}`}
                     className="h-full w-full object-contain"
                   />
@@ -270,10 +270,10 @@ function JanelaStories({ destaque, proximoDestaque, fechar }: { destaque: PostPu
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90" role="dialog" aria-modal="true" aria-label={`Destaque: ${tituloPublico(destaque.titulo)}`}>
       <div className="relative aspect-[9/16] h-full max-h-[100dvh] w-auto max-w-full overflow-hidden bg-black sm:h-[90vh] sm:rounded-xl">
         {ehVideo(arquivo.tipo) ? (
-          <video key={arquivo.id} src={urlArquivoPublico(arquivo.id)} className="h-full w-full object-contain" autoPlay playsInline onEnded={avancar} />
+          <video key={arquivo.id} src={urlArquivoPublico(arquivo)} className="h-full w-full object-contain" autoPlay playsInline onEnded={avancar} />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
-          <img key={arquivo.id} src={urlArquivoPublico(arquivo.id)} alt={`${tituloPublico(destaque.titulo)} (${atual + 1} de ${total})`} className="h-full w-full object-contain" />
+          <img key={arquivo.id} src={urlArquivoPublico(arquivo)} alt={`${tituloPublico(destaque.titulo)} (${atual + 1} de ${total})`} className="h-full w-full object-contain" />
         )}
 
         <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/55 to-transparent" aria-hidden="true" />
