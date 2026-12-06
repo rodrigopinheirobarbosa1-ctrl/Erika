@@ -72,3 +72,14 @@ body {
   body { @apply bg-white; }
   main { padding: 0 !important; }
 }
+
+/* Barrinha de progresso dos stories (galeria do Instagram no site) */
+@keyframes encher-story {
+  from { width: 0; }
+  to { width: 100%; }
+}
+.animacao-story {
+  animation-name: encher-story;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}

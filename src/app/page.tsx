@@ -8,6 +8,8 @@ import { CabecalhoSite } from '@/components/site/cabecalho'
 import { FormularioPreCadastro } from '@/components/site/formulario-pre-cadastro'
 import { WhatsappFlutuante } from '@/components/site/whatsapp-flutuante'
 import { BotaoWhatsapp, JanelaWhatsapp } from '@/components/site/contato-whatsapp'
+import { InstagramSite } from '@/components/site/instagram-site'
+import { postsPublicados } from '@/lib/postagens-publicas'
 import {
   IconeAgenda,
   IconeBroto,
@@ -20,8 +22,9 @@ import {
   IconeWhatsapp,
 } from '@/components/icones'
 
-// Página estática: não consulta o banco, abre rápido no celular.
-export const dynamic = 'force-static'
+// Página estática (abre rápido no celular). Só a galeria do Instagram vem do banco:
+// a página é refeita quando um post muda no sistema (revalidatePath) ou, no máximo, a cada hora.
+export const revalidate = 3600
 
 const TITULO_CURTO = `Psicóloga Perinatal em Brasília | ${site.nome}`
 const OG_IMAGEM = {
@@ -133,7 +136,8 @@ function Secao({ id, children, className = '' }: { id: string; children: ReactNo
   )
 }
 
-export default function PaginaInicial() {
+export default async function PaginaInicial() {
+  const { feed, destaques } = await postsPublicados()
   return (
     <div className="site-publico">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(DADOS_ESTRUTURADOS) }} />
@@ -342,6 +346,28 @@ export default function PaginaInicial() {
             </div>
           </div>
         </Secao>
+
+        {/* ----------------------------------------------- INSTAGRAM */}
+        {(feed.length > 0 || destaques.length > 0) && (
+          <Secao id="instagram" className="bg-white/50">
+            <div className="mb-10 text-center">
+              <p className="marca-texto text-xs text-terracota">Instagram</p>
+              <h2 className="titulo-secao mt-3">
+                Conteúdos <span className="titulo-destaque">para você</span>
+              </h2>
+            </div>
+            <InstagramSite
+              feed={feed}
+              destaques={destaques}
+              perfil={{
+                nome: site.nome,
+                linha: `${site.profissao} · ${site.crp}`,
+                bio: `Gestação · Puerpério · Parentalidade · ${site.cidade}`,
+                instagram: site.instagram,
+              }}
+            />
+          </Secao>
+        )}
 
         {/* -------------------------------------------------- AGENDE */}
         <Secao id="agende" className="relative overflow-hidden bg-gradient-to-b from-blush/80 to-creme">

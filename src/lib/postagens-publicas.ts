@@ -1,0 +1,74 @@
+import { db } from '@/lib/db'
+
+// Posts do Instagram que aparecem na página inicial do site (a "réplica").
+// Só entram os que a psicóloga marcou como POSTADO no sistema: o site mostra o
+// que já está no Instagram, nunca algo que ela ainda não publicou.
+
+export type ArquivoPublico = { id: string; tipo: string }
+export type PostPublico = {
+  id: string
+  titulo: string
+  formato: string
+  legenda: string | null
+  postadaEm: string // ISO
+  arquivos: ArquivoPublico[]
+}
+
+/** Endereço público da imagem (só responde para post marcado como postado). */
+export const urlArquivoPublico = (id: string) => `/api/publico/postagens/${id}`
+
+/** Tipos de arquivo que o site sabe mostrar. */
+export const ehVideo = (tipo: string) => tipo.startsWith('video/')
+
+export const LIMITE_FEED = 12
+
+export async function postsPublicados(): Promise<{ feed: PostPublico[]; destaques: PostPublico[] }> {
+  try {
+    const posts = await db.postagem.findMany({
+      where: { ativo: true, postadaEm: { not: null }, arquivos: { some: {} } },
+      orderBy: [{ postadaEm: 'desc' }, { id: 'asc' }],
+      take: 40,
+      // Só as colunas usadas (transferência do banco custa dinheiro).
+      select: {
+        id: true,
+        titulo: true,
+        formato: true,
+        legenda: true,
+        postadaEm: true,
+        data: true,
+        ordem: true,
+        arquivos: { select: { id: true, tipo: true }, orderBy: [{ ordem: 'asc' }, { criadoEm: 'asc' }] },
+      },
+    })
+    const publico = ({ data: _d, ordem: _o, ...p }: (typeof posts)[number]): PostPublico => ({ ...p, postadaEm: p.postadaEm!.toISOString() })
+    return {
+      // Feed: o mais recente primeiro, como na grade do Instagram.
+      feed: posts.filter((p) => p.formato !== 'STORIES').slice(0, LIMITE_FEED).map(publico),
+      // Destaques: na ordem planejada (data prevista e posição no dia): "Método" primeiro.
+      destaques: posts
+        .filter((p) => p.formato === 'STORIES')
+        .sort((a, b) => a.data.getTime() - b.data.getTime() || a.ordem - b.ordem)
+        .map(publico),
+    }
+  } catch (e) {
+    // A galeria nunca pode derrubar a página inicial: sem banco, ela só não aparece.
+    console.error('Galeria do Instagram indisponível:', e)
+    return { feed: [], destaques: [] }
+  }
+}
+
+/** Título para o público: tira o controle interno ("Post 4 — Carrossel: ", "Destaque 2 — "). */
+export function tituloPublico(titulo: string): string {
+  return titulo
+    .replace(/^\s*(post|destaque)\s*\d+\s*[—–-]\s*/i, '')
+    .replace(/^\s*carrossel\s*:\s*/i, '')
+    .trim()
+}
+
+/** "5 de dezembro" (ou "5 de dezembro de 2025" se não for do ano corrente), no horário de Brasília. */
+export function dataPublica(iso: string, agora = new Date()): string {
+  const d = new Date(new Date(iso).getTime() - 3 * 3600 * 1000)
+  const meses = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
+  const anoAtual = new Date(agora.getTime() - 3 * 3600 * 1000).getUTCFullYear()
+  return `${d.getUTCDate()} de ${meses[d.getUTCMonth()]}${d.getUTCFullYear() !== anoAtual ? ` de ${d.getUTCFullYear()}` : ''}`
+}

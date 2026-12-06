@@ -26,7 +26,11 @@ const esquema = z.object({
   ordem: z.preprocess(vazio, z.coerce.number().int().min(0).max(9999).nullable()),
 })
 
-const atualizar = () => revalidatePath('/sistema', 'layout')
+const atualizar = () => {
+  revalidatePath('/sistema', 'layout')
+  // A página inicial mostra os posts já postados (galeria do Instagram).
+  revalidatePath('/')
+}
 
 export async function salvarPostagem(id: string | null, _e: EstadoForm, dados: FormData): Promise<EstadoForm> {
   const usuario = await exigirAtividadesAction()
