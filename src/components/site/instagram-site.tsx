@@ -45,9 +45,12 @@ export function InstagramSite({ feed, destaques, perfil }: { feed: PostPublico[]
         <ul className="mt-8 flex gap-4 overflow-x-auto px-1 pb-2 sm:gap-6" aria-label="Destaques">
           {destaques.map((d, i) => (
             <li key={d.id} className="shrink-0">
-              <button type="button" onClick={() => setStory(i)} className="group flex w-20 flex-col items-center gap-1.5 text-center">
+              <button type="button" onClick={() => setStory(i)} className="group flex w-[5rem] flex-col sm:w-24 items-center gap-1.5 text-center">
                 <span className="rounded-full p-[2px] ring-1 ring-nude transition group-hover:ring-terracota">
-                  <Miniatura arquivo={d.arquivos[0]} classe="h-16 w-16 rounded-full object-cover sm:h-[4.5rem] sm:w-[4.5rem]" />
+                  {/* A capa é uma imagem alta (1080x1920) com o nome no meio: aproxima o centro para o nome encher a bolinha. */}
+                  <span className="block h-[4.5rem] w-[4.5rem] overflow-hidden rounded-full sm:h-20 sm:w-20">
+                    <Miniatura arquivo={d.arquivos[0]} sizes="160px" classe="h-full w-full scale-[1.45] object-cover" />
+                  </span>
                 </span>
                 <span className="w-full truncate text-xs text-tinta/80">{tituloPublico(d.titulo)}</span>
               </button>
@@ -67,7 +70,7 @@ export function InstagramSite({ feed, destaques, perfil }: { feed: PostPublico[]
                 className="group relative block aspect-[4/5] w-full overflow-hidden bg-nude/40"
                 aria-label={`Abrir post: ${tituloPublico(p.titulo)}`}
               >
-                <Miniatura arquivo={p.arquivos[0]} classe="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]" />
+                <Miniatura arquivo={p.arquivos[0]} sizes="(min-width: 768px) 256px, 34vw" classe="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]" />
                 <span className="absolute inset-0 bg-cacau/0 transition group-hover:bg-cacau/15" aria-hidden="true" />
                 {p.arquivos.length > 1 && <IconeCarrossel />}
                 {ehVideo(p.arquivos[0].tipo) && <IconeVideo />}
@@ -97,10 +100,11 @@ export function InstagramSite({ feed, destaques, perfil }: { feed: PostPublico[]
   )
 }
 
-function Miniatura({ arquivo, classe }: { arquivo: ArquivoPublico; classe: string }) {
+function Miniatura({ arquivo, classe, sizes }: { arquivo: ArquivoPublico; classe: string; sizes: string }) {
   if (ehVideo(arquivo.tipo)) return <video src={urlArquivoPublico(arquivo.id)} className={classe} muted playsInline preload="metadata" />
-  // eslint-disable-next-line @next/next/no-img-element -- imagens já leves, servidas com cache pela rota pública
-  return <img src={urlArquivoPublico(arquivo.id)} alt="" loading="lazy" decoding="async" className={classe} />
+  // Passa pelo otimizador de imagens: o navegador recebe uma cópia já reduzida
+  // (nítida e leve) em vez do PNG original de 1080 px espremido em poucos pixels.
+  return <Image src={urlArquivoPublico(arquivo.id)} alt="" width={1080} height={1350} sizes={sizes} className={classe} />
 }
 
 /** Trava a rolagem da página e fecha com Esc enquanto uma janela está aberta. */
