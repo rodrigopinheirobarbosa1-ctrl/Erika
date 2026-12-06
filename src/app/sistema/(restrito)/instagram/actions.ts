@@ -12,6 +12,8 @@ import { FORMATOS, MAXIMO_ARQUIVOS, caminhoNoBlob, erroDoArquivo, pertenceAoPost
 import { POSTS_MOSAICO, PREFIXO_MOSAICO, aplicarMosaico } from '@/lib/mosaico'
 import { ATIVIDADES, POSTS_PLANO } from '@/lib/plano-90-dias'
 import { POSTS_PACOTE } from '@/lib/pacote-lancamento'
+import { POSTS_SEMANAS_4_6, observacaoCompleta } from '@/lib/posts-semanas-4-6'
+import { anexarAoPost } from '@/lib/ponte-mcp'
 import type { EstadoForm } from '@/components/form'
 
 const vazio = (v: unknown) => (typeof v === 'string' && v.trim() === '' ? null : v)
@@ -284,4 +286,47 @@ export async function aplicarMosaicoNosPosts(_e: EstadoForm, _d: FormData): Prom
   }
   if (problemas.length) return { erro: `Apliquei em ${feitos.length} post(s). Problemas: ${problemas.join('; ')}.` }
   return { ok: feitos.length ? `Pronto! Mosaico aplicado em ${feitos.length} post(s)${jaTinham ? ` (${jaTinham} já tinham)` : ''}.` : 'Os 9 posts já estavam com o mosaico.' }
+}
+
+/**
+ * Posts 10 a 18 (src/lib/posts-semanas-4-6.ts): pega cada imagem que o chat mandou
+ * pela ponte (pelo nome do arquivo, a mais recente), coloca no post do plano e grava
+ * legenda e observação. Post que já tem imagem ou já foi postado fica como está.
+ */
+export async function trazerPostsDaPonte(_e: EstadoForm, _d: FormData): Promise<EstadoForm> {
+  const usuario = await exigirAtividadesAction()
+  const feitos: string[] = []
+  const problemas: string[] = []
+  let jaTinham = 0
+  for (const [i, p] of POSTS_SEMANAS_4_6.entries()) {
+    const numero = i + 10
+    const arquivo = await db.arquivoPonte.findFirst({
+      where: { nome: p.imagem, mensagem: { origem: 'CHAT' } },
+      orderBy: [{ criadoEm: 'desc' }, { id: 'desc' }],
+      select: { pathname: true, nome: true, tipo: true, tamanho: true },
+    })
+    try {
+      if (!arquivo) {
+        const post = await db.postagem.findUnique({ where: { id: p.id }, select: { _count: { select: { arquivos: true } } } })
+        if (post?._count.arquivos) jaTinham++
+        else problemas.push(`Post ${numero}: a imagem ${p.imagem} não está na ponte`)
+        continue
+      }
+      const r = await anexarAoPost(p.id, [arquivo], { legenda: p.legenda, observacao: observacaoCompleta(p), formato: 'FEED' })
+      if ('erro' in r) {
+        if (r.jaTinha) jaTinham++
+        else problemas.push(`Post ${numero}: ${r.erro}`)
+        continue
+      }
+      feitos.push(String(numero))
+    } catch (e) {
+      problemas.push(`Post ${numero}: ${e instanceof Error ? e.message : 'falhou'}`)
+    }
+  }
+  if (feitos.length) {
+    await auditar({ usuario, acao: 'ALTERAR', entidade: 'Postagem', entidadeId: POSTS_SEMANAS_4_6[0].id, resumo: `Trouxe da ponte do chat as artes e legendas dos posts ${feitos.join(', ')}` })
+    atualizar()
+  }
+  if (problemas.length) return { erro: `Coloquei ${feitos.length} post(s). Problemas: ${problemas.join('; ')}.` }
+  return { ok: feitos.length ? `Pronto! ${feitos.length} post(s) com imagem e legenda${jaTinham ? ` (${jaTinham} já tinham)` : ''}. Nenhum foi marcado como postado.` : 'Os 9 posts já estavam com imagem.' }
 }

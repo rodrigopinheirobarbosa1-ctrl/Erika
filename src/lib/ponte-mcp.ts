@@ -200,28 +200,46 @@ async function executar(nome: string, args: Record<string, unknown>): Promise<st
       const formato = typeof args.formato === 'string' && args.formato.trim() ? args.formato.trim() : null
       if (formato && !(formato in FORMATOS)) throw new ErroFerramenta('Formato deve ser FEED, CARROSSEL, REELS ou STORIES.')
       const opcional = (v: unknown, max: number) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : undefined)
-      const post = await db.postagem.findUnique({ where: { id: postId }, select: { id: true, titulo: true, ativo: true, postadaEm: true, _count: { select: { arquivos: true } } } })
-      if (!post || !post.ativo) throw new ErroFerramenta('Post não encontrado (confira o post_id com ver_posts).')
-      if (post.postadaEm) throw new ErroFerramenta('Este post já foi marcado como postado: não mexo nele.')
-      if (post._count.arquivos) throw new ErroFerramenta(`O post já tem ${post._count.arquivos} arquivo(s). Para trocar, a psicóloga remove na tela do post antes.`)
       const arquivos = await db.arquivoPonte.findMany({ where: { id: { in: ids }, mensagemId: id } })
       if (arquivos.length !== ids.length) throw new ErroFerramenta('Alguma imagem não pertence a essa mensagem (confira os ids com ler_mensagens).')
       const porId = new Map(arquivos.map((a) => [a.id, a]))
-      for (const [i, arqId] of ids.entries()) {
-        const a = porId.get(arqId)!
-        const destino = await copy(a.pathname, caminhoNoBlob(post.id, a.nome, a.tipo), { access: 'private', addRandomSuffix: true, contentType: a.tipo })
-        await db.arquivoPostagem.create({ data: { postagemId: post.id, pathname: destino.pathname, nome: a.nome, tipo: a.tipo, tamanho: a.tamanho, ordem: i + 1 } })
-      }
-      await db.postagem.update({
-        where: { id: post.id },
-        data: { legenda: opcional(args.legenda, 2200), observacao: opcional(args.observacao, 2000), ...(formato ? { formato } : {}) },
-      })
+      const r = await anexarAoPost(postId, ids.map((x) => porId.get(x)!), { legenda: opcional(args.legenda, 2200), observacao: opcional(args.observacao, 2000), formato })
+      if ('erro' in r) throw new ErroFerramenta(r.erro)
+      const post = r.post
       await db.auditoria.create({ data: { usuarioId: null, usuarioNome: 'Claude (chat)', acao: 'ALTERAR', entidade: 'Postagem', entidadeId: post.id, resumo: `Anexou ${ids.length} imagem(ns) ao post "${post.titulo}" pela ponte do chat` } })
       return `Pronto: ${ids.length} imagem(ns) no post "${post.titulo}" (id ${post.id}). Não foi marcado como postado; a psicóloga revisa em Sistema → Posts do Instagram.`
     }
     default:
       throw new ErroFerramenta(`Ferramenta desconhecida: ${nome}`)
   }
+}
+
+type ArquivoDaPonte = { pathname: string; nome: string; tipo: string; tamanho: number }
+
+/**
+ * Coloca imagens da ponte num post que JÁ existe (copia no Blob, a mensagem fica
+ * com as dela) e grava legenda/observação/formato quando vierem. Recusa post
+ * inexistente, já postado ou que já tem arquivos. Usado pela ferramenta
+ * anexar_ao_post e pelo botão dos posts 10 a 18 (src/lib/posts-semanas-4-6.ts).
+ */
+export async function anexarAoPost(
+  postId: string,
+  arquivos: ArquivoDaPonte[],
+  dados: { legenda?: string; observacao?: string; formato?: string | null },
+): Promise<{ post: { id: string; titulo: string } } | { erro: string; jaTinha?: boolean }> {
+  const post = await db.postagem.findUnique({ where: { id: postId }, select: { id: true, titulo: true, ativo: true, postadaEm: true, _count: { select: { arquivos: true } } } })
+  if (!post || !post.ativo) return { erro: 'Post não encontrado (confira o post_id com ver_posts).' }
+  if (post.postadaEm) return { erro: 'Este post já foi marcado como postado: não mexo nele.', jaTinha: true }
+  if (post._count.arquivos) return { erro: `O post já tem ${post._count.arquivos} arquivo(s). Para trocar, a psicóloga remove na tela do post antes.`, jaTinha: true }
+  for (const [i, a] of arquivos.entries()) {
+    const destino = await copy(a.pathname, caminhoNoBlob(post.id, a.nome, a.tipo), { access: 'private', addRandomSuffix: true, contentType: a.tipo })
+    await db.arquivoPostagem.create({ data: { postagemId: post.id, pathname: destino.pathname, nome: a.nome, tipo: a.tipo, tamanho: a.tamanho, ordem: i + 1 } })
+  }
+  await db.postagem.update({
+    where: { id: post.id },
+    data: { legenda: dados.legenda, observacao: dados.observacao, ...(dados.formato ? { formato: dados.formato } : {}) },
+  })
+  return { post: { id: post.id, titulo: post.titulo } }
 }
 
 type Pedido = { jsonrpc?: string; id?: string | number | null; method?: string; params?: Record<string, unknown> }

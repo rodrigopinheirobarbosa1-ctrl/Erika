@@ -88,7 +88,8 @@ publique" (vale por cima do "não publique sem eu confirmar" das instruções de
   ainda sem arquivos e não postado). Imagens: o chat faz `curl --data-binary` num link assinado de
   1 hora (`/api/ponte/enviar/[id]`, HMAC com a PONTE_CHAVE, sem expor a chave), Blob
   privado em `ponte/<id>/`. criar_post copia as imagens para um post novo (a psicóloga
-  revisa). NUNCA dado de paciente pela ponte. **Como o Code lê:** texto pelo banco (Neon,
+  revisa). Posts 10 a 18 (semanas 4-6, vindos do chat): textos em `src/lib/posts-semanas-4-6.ts`,
+  botão em `/sistema/instagram/importar` acha a imagem na ponte pelo nome do arquivo. NUNCA dado de paciente pela ponte. **Como o Code lê:** texto pelo banco (Neon,
   tabela MensagemPonte, origem CHAT); imagem por `mcp__Vercel__web_fetch_vercel_url` em
   `<deployment>.vercel.app/api/mcp/<chave>/arquivo/<id>` (devolve `tipo;nome;base64`; a
   sessão não alcança o Blob nem o domínio). Resposta do Code = linha nova com origem CODE.
