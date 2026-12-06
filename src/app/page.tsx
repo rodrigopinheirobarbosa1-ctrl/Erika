@@ -139,7 +139,7 @@ function Secao({ id, children, className = '' }: { id: string; children: ReactNo
 }
 
 export default async function PaginaInicial() {
-  const { feed, destaques } = await postsPublicados()
+  const { feed, videos, destaques } = await postsPublicados()
   return (
     <div className="site-publico">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(DADOS_ESTRUTURADOS) }} />
@@ -360,6 +360,7 @@ export default async function PaginaInicial() {
             </div>
             <InstagramSite
               feed={feed}
+              videos={videos}
               destaques={destaques}
               perfil={{
                 nome: site.nome,

@@ -47,7 +47,7 @@ export function ordemDoInstagram<T extends { data: Date; ordem: number; id: stri
   return ordemDoPlano(posts).reverse()
 }
 
-export async function postsPublicados(): Promise<{ feed: PostPublico[]; destaques: PostPublico[] }> {
+export async function postsPublicados(): Promise<{ feed: PostPublico[]; videos: PostPublico[]; destaques: PostPublico[] }> {
   try {
     const posts = await db.postagem.findMany({
       where: { ativo: true, postadaEm: { not: null }, arquivos: { some: {} } },
@@ -78,11 +78,13 @@ export async function postsPublicados(): Promise<{ feed: PostPublico[]; destaque
       feed: ordemDoInstagram(posts.filter((p) => entraNaGrade(p.formato)).slice(0, LIMITE_FEED)).map(publico),
       // Destaques: na ordem planejada (data prevista e posição no dia): "Método" primeiro.
       destaques: ordemDoPlano(posts.filter((p) => p.formato === 'STORIES')).map(publico),
+      // Vídeos (Reels): aba própria, como a aba Reels do perfil; o mais novo primeiro.
+      videos: ordemDoInstagram(posts.filter((p) => p.formato === 'REELS').slice(0, LIMITE_FEED)).map(publico),
     }
   } catch (e) {
     // A galeria nunca pode derrubar a página inicial: sem banco, ela só não aparece.
     console.error('Galeria do Instagram indisponível:', e)
-    return { feed: [], destaques: [] }
+    return { feed: [], videos: [], destaques: [] }
   }
 }
 

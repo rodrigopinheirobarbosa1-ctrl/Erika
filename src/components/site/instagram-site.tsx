@@ -11,8 +11,23 @@ type Perfil = { nome: string; linha: string; bio: string; instagram: string }
  * (bolinhas), grade de posts e janelas de post e de stories. Só recebe posts
  * já marcados como postados no sistema.
  */
-export function InstagramSite({ feed, destaques, perfil }: { feed: PostPublico[]; destaques: PostPublico[]; perfil: Perfil }) {
+export function InstagramSite({
+  feed,
+  videos = [],
+  destaques,
+  perfil,
+}: {
+  feed: PostPublico[]
+  videos?: PostPublico[]
+  destaques: PostPublico[]
+  perfil: Perfil
+}) {
   const [post, setPost] = useState<number | null>(null)
+  // Abas como no perfil: "Posts" (a grade, com a logo em mosaico) e "Vídeos" (Reels).
+  // Sem nenhum vídeo postado, as abas nem aparecem.
+  const [aba, setAba] = useState<'posts' | 'videos'>('posts')
+  const lista = aba === 'videos' && videos.length > 0 ? videos : feed
+  const emVideos = lista === videos && videos.length > 0
   const [story, setStory] = useState<number | null>(null)
   const linkPerfil = perfil.instagram ? `https://www.instagram.com/${perfil.instagram}/` : null
 
@@ -34,7 +49,7 @@ export function InstagramSite({ feed, destaques, perfil }: { feed: PostPublico[]
           </p>
           <p className="mt-1 text-sm text-tinta/70">{perfil.bio}</p>
           <p className="mt-2 text-sm text-tinta/70">
-            <strong className="text-cacau">{feed.length}</strong> {feed.length === 1 ? 'publicação' : 'publicações'}
+            <strong className="text-cacau">{feed.length + videos.length}</strong> {feed.length + videos.length === 1 ? 'publicação' : 'publicações'}
           </p>
           {linkPerfil && (
             <a href={linkPerfil} target="_blank" rel="noopener noreferrer" className="btn-site mt-3 !px-5 !py-2 text-sm">
@@ -66,15 +81,44 @@ export function InstagramSite({ feed, destaques, perfil }: { feed: PostPublico[]
         </div>
       )}
 
-      {/* Grade de posts */}
-      {feed.length > 0 && (
-        <ul className="mt-6 grid grid-cols-3 gap-[3px] border-t border-nude pt-[3px]">
-          {feed.map((p, i) => (
+      {/* Abas: Posts | Vídeos */}
+      {videos.length > 0 && (
+        <div className="mt-6 flex justify-center gap-10 border-t border-nude" role="tablist" aria-label="Escolher entre posts e vídeos">
+          {(
+            [
+              ['posts', 'Posts', <IconeGrade key="g" />],
+              ['videos', 'Vídeos', <IconeReels key="r" />],
+            ] as const
+          ).map(([valor, rotulo, icone]) => (
+            <button
+              key={valor}
+              type="button"
+              role="tab"
+              aria-selected={aba === valor}
+              onClick={() => {
+                setAba(valor)
+                setPost(null)
+              }}
+              className={`-mt-px flex items-center gap-2 border-t-2 px-2 py-3 text-xs font-semibold uppercase tracking-widest transition ${
+                aba === valor ? 'border-cacau text-cacau' : 'border-transparent text-tinta/50 hover:text-tinta/80'
+              }`}
+            >
+              {icone}
+              {rotulo}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Grade de posts ou de vídeos */}
+      {lista.length > 0 && (
+        <ul className={`grid grid-cols-3 gap-[3px] pt-[3px] ${videos.length > 0 ? '' : 'mt-6 border-t border-nude'}`}>
+          {lista.map((p, i) => (
             <li key={p.id}>
               <button
                 type="button"
                 onClick={() => setPost(i)}
-                className="group relative block aspect-[4/5] w-full overflow-hidden bg-nude/40"
+                className={`group relative block w-full overflow-hidden bg-nude/40 ${emVideos ? 'aspect-[9/16]' : 'aspect-[4/5]'}`}
                 aria-label={`Abrir post: ${tituloPublico(p.titulo)}`}
               >
                 <Miniatura arquivo={p.arquivos[0]} sizes="(min-width: 768px) 256px, 34vw" classe="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]" />
@@ -89,10 +133,10 @@ export function InstagramSite({ feed, destaques, perfil }: { feed: PostPublico[]
 
       {post !== null && (
         <JanelaPost
-          post={feed[post]}
+          post={lista[post]}
           perfil={perfil}
           anterior={post > 0 ? () => setPost(post - 1) : undefined}
-          proximo={post < feed.length - 1 ? () => setPost(post + 1) : undefined}
+          proximo={post < lista.length - 1 ? () => setPost(post + 1) : undefined}
           fechar={() => setPost(null)}
         />
       )}
@@ -104,6 +148,25 @@ export function InstagramSite({ feed, destaques, perfil }: { feed: PostPublico[]
         />
       )}
     </div>
+  )
+}
+
+function IconeGrade() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <rect x="3" y="3" width="18" height="18" />
+      <path d="M9 3v18M15 3v18M3 9h18M3 15h18" />
+    </svg>
+  )
+}
+
+function IconeReels() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <rect x="3" y="3" width="18" height="18" rx="4" />
+      <path d="M3 8h18M8 3l3 5M14 3l3 5" />
+      <path d="M10 11.5v5l4.5-2.5z" fill="currentColor" stroke="none" />
+    </svg>
   )
 }
 
