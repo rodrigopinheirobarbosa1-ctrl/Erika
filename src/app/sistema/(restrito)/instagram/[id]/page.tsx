@@ -4,7 +4,7 @@ import { db } from '@/lib/db'
 import { exigirAtividades } from '@/lib/auth'
 import { formatarDataHora } from '@/lib/formatos'
 import { hojeLocal, rotuloDia } from '@/lib/horario'
-import { FORMATOS, ROTULO_SITUACAO_POSTAGEM, ehFormato, faltaParaPostar, situacaoPostagem } from '@/lib/postagens'
+import { FORMATOS, ROTULO_SITUACAO_POSTAGEM, ehFormato, faltaParaPostar, separarRoteiro, situacaoPostagem } from '@/lib/postagens'
 import { Aviso, Cabecalho, Cartao, Etiqueta, LinkBotao } from '@/components/ui'
 import { BotaoAcao, BotaoEnviar, Formulario } from '@/components/form'
 import { CopiarTexto, EnviarArquivos, SalvarArquivos } from '@/components/postagem'
@@ -30,6 +30,7 @@ export default async function Post({ params, searchParams }: { params: Promise<{
   })
   const hoje = hojeLocal()
   const s = situacaoPostagem(p, hoje)
+  const { orientacoes, roteiro } = separarRoteiro(p.observacao)
   const falta = faltaParaPostar({ formato: p.formato, legenda: p.legenda, arquivos: p.arquivos.length })
   const armazenamento = Boolean(process.env.BLOB_READ_WRITE_TOKEN)
 
@@ -129,10 +130,19 @@ export default async function Post({ params, searchParams }: { params: Promise<{
         ) : (
           <p className="text-sm text-stone-500">Sem legenda ainda — escreva em “Editar texto e data”, logo abaixo.</p>
         )}
-        {p.observacao && (
+        {orientacoes && (
           <div className="mt-4">
             <p className="rotulo">Orientações</p>
-            <p className="whitespace-pre-wrap text-sm text-stone-700">{p.observacao}</p>
+            <p className="whitespace-pre-wrap text-sm text-stone-700">{orientacoes}</p>
+          </div>
+        )}
+        {roteiro && (
+          <div className="mt-4">
+            <p className="rotulo">Roteiro para o teleprompter</p>
+            <p className="whitespace-pre-wrap rounded-lg bg-stone-50 p-3 text-sm text-stone-800">{roteiro}</p>
+            <div className="mt-3">
+              <CopiarTexto texto={roteiro} rotulo="Copiar roteiro" aviso="✓ Copiado! Agora é só colar no teleprompter" />
+            </div>
           </div>
         )}
       </Cartao>

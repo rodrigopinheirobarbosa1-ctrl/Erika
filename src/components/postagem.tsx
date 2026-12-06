@@ -98,7 +98,15 @@ export function EnviarArquivos({ postagemId }: { postagemId: string }) {
 }
 
 /** Copia a legenda para colar no Instagram. */
-export function CopiarTexto({ texto, rotulo = 'Copiar legenda' }: { texto: string; rotulo?: string }) {
+export function CopiarTexto({
+  texto,
+  rotulo = 'Copiar legenda',
+  aviso = '✓ Copiada! Agora é só colar no Instagram',
+}: {
+  texto: string
+  rotulo?: string
+  aviso?: string
+}) {
   const [copiado, setCopiado] = useState(false)
   async function copiar() {
     try {
@@ -117,7 +125,7 @@ export function CopiarTexto({ texto, rotulo = 'Copiar legenda' }: { texto: strin
   }
   return (
     <button type="button" onClick={copiar} className="btn-primario">
-      {copiado ? '✓ Copiada! Agora é só colar no Instagram' : rotulo}
+      {copiado ? aviso : rotulo}
     </button>
   )
 }

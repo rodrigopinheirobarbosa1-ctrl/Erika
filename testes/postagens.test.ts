@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { caminhoNoBlob, erroDoArquivo, faltaParaPostar, nomeParaBaixar, pertenceAoPost, situacaoPostagem, slug } from '../src/lib/postagens'
+import { MARCA_ROTEIRO, caminhoNoBlob, separarRoteiro, erroDoArquivo, faltaParaPostar, nomeParaBaixar, pertenceAoPost, situacaoPostagem, slug } from '../src/lib/postagens'
 import { ATIVIDADES, POSTS_PLANO } from '../src/lib/plano-90-dias'
 
 const d = (s: string) => new Date(`${s}T00:00:00Z`)
@@ -81,4 +81,12 @@ test('pacote de lançamento: 9 posts + 5 destaques, regras do CFP nas legendas',
   assert.deepEqual(feed.map((p) => p.data), [...feed.map((p) => p.data)].sort())
   // Nada de "atendimento em casa" em lugar nenhum do plano.
   for (const a of ATIVIDADES) assert.doesNotMatch(`${a.titulo} ${a.detalhe ?? ''}`, /em casa/i, a.id)
+})
+
+test('roteiro do teleprompter sai separado das orientações', () => {
+  const r = separarRoteiro(`AO PUBLICAR: só na aba Reels.\n\n${MARCA_ROTEIRO}\nOlá, eu sou a Érika.\n\nTchau.`)
+  assert.equal(r.orientacoes, 'AO PUBLICAR: só na aba Reels.')
+  assert.equal(r.roteiro, 'Olá, eu sou a Érika.\n\nTchau.')
+  assert.deepEqual(separarRoteiro('Postar às 19h'), { orientacoes: 'Postar às 19h', roteiro: '' })
+  assert.deepEqual(separarRoteiro(null), { orientacoes: '', roteiro: '' })
 })

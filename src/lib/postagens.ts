@@ -90,3 +90,17 @@ export const pertenceAoPost = (pathname: string, postagemId: string) =>
 export function nomeParaBaixar(p: { data: Date; titulo: string }, a: { ordem: number; nome: string; tipo: string }, posicao: number): string {
   return `${p.data.toISOString().slice(0, 10)}-${slug(p.titulo, 40)}-${posicao}.${extensao(a.nome, a.tipo)}`
 }
+
+/** Marca, nas orientações do post, onde começa o texto do teleprompter (Reels). */
+export const MARCA_ROTEIRO = 'ROTEIRO PARA O TELEPROMPTER:'
+
+/**
+ * Separa as orientações do roteiro do teleprompter: tudo depois da marca é o
+ * texto que a psicóloga lê gravando (vai num cartão com botão de copiar).
+ */
+export function separarRoteiro(observacao: string | null): { orientacoes: string; roteiro: string } {
+  const texto = observacao ?? ''
+  const i = texto.indexOf(MARCA_ROTEIRO)
+  if (i < 0) return { orientacoes: texto.trim(), roteiro: '' }
+  return { orientacoes: texto.slice(0, i).trim(), roteiro: texto.slice(i + MARCA_ROTEIRO.length).trim() }
+}
