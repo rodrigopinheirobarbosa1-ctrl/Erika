@@ -30,6 +30,13 @@ export const ehVideo = (tipo: string) => tipo.startsWith('video/')
 
 export const LIMITE_FEED = 12
 
+/**
+ * Entra na grade do site só o que entra na grade do perfil: post e carrossel.
+ * Reels vão só para a aba Reels do Instagram (decisão de 06/12/2026), para não
+ * deslocar o mosaico da logo; stories viram destaques.
+ */
+export const entraNaGrade = (formato: string) => formato === 'FEED' || formato === 'CARROSSEL'
+
 /** Ordem do plano: data prevista, depois posição no dia (o mais antigo primeiro). Usada nos destaques. */
 export function ordemDoPlano<T extends { data: Date; ordem: number; id: string }>(posts: T[]): T[] {
   return [...posts].sort((a, b) => a.data.getTime() - b.data.getTime() || a.ordem - b.ordem || a.id.localeCompare(b.id))
@@ -68,7 +75,7 @@ export async function postsPublicados(): Promise<{ feed: PostPublico[]; destaque
       // (o último do plano em cima à esquerda), para o mosaico da logo aparecer igual
       // no site (src/lib/mosaico.ts). Pelo plano, e não pela hora em que se tocou em
       // "Postado", para não embaralhar quando vários são marcados juntos.
-      feed: ordemDoInstagram(posts.filter((p) => p.formato !== 'STORIES').slice(0, LIMITE_FEED)).map(publico),
+      feed: ordemDoInstagram(posts.filter((p) => entraNaGrade(p.formato)).slice(0, LIMITE_FEED)).map(publico),
       // Destaques: na ordem planejada (data prevista e posição no dia): "Método" primeiro.
       destaques: ordemDoPlano(posts.filter((p) => p.formato === 'STORIES')).map(publico),
     }

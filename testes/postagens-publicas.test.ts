@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { dataPublica, ordemDoInstagram, ordemDoPlano, tituloPublico, urlArquivoPublico, versaoDoArquivo } from '../src/lib/postagens-publicas'
+import { dataPublica, entraNaGrade, ordemDoInstagram, ordemDoPlano, tituloPublico, urlArquivoPublico, versaoDoArquivo } from '../src/lib/postagens-publicas'
 import { POSTS_PACOTE } from '../src/lib/pacote-lancamento'
 
 test('título público tira o controle interno', () => {
@@ -41,4 +41,11 @@ test('galeria do site na ordem do Instagram: o último do plano primeiro', () =>
   const d = (s: string) => new Date(s)
   const posts = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => ({ id: `plano90-ig${n}`, data: d(`2026-12-${10 + n}`), ordem: n }))
   assert.deepEqual(ordemDoInstagram([posts[4], posts[0], posts[8], posts[2], posts[6], posts[1], posts[7], posts[3], posts[5]]).map((p) => p.ordem), [9, 8, 7, 6, 5, 4, 3, 2, 1])
+})
+
+test('grade do site: só post e carrossel (Reels ficam fora, para não deslocar a logo)', () => {
+  assert.ok(entraNaGrade('FEED'))
+  assert.ok(entraNaGrade('CARROSSEL'))
+  assert.ok(!entraNaGrade('REELS'))
+  assert.ok(!entraNaGrade('STORIES'))
 })
