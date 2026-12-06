@@ -18,6 +18,11 @@ export const POSTS_MOSAICO = Array.from({ length: 9 }, (_, i) => `plano90-ig${i 
 export const BLOCOS_MOSAICO: { titulo: string; primeiro: number; posts: string[] }[] = [
   { titulo: 'Posts 1 a 9 (lançamento)', primeiro: 1, posts: POSTS_MOSAICO },
   { titulo: 'Posts 10 a 18 (semanas 4 a 6)', primeiro: 10, posts: POSTS_SEMANAS_4_6.map((p) => p.id) },
+  {
+    titulo: 'Posts 19 a 27 (semanas 7 a 9)',
+    primeiro: 19,
+    posts: ['s7-1', 's7-2', 's7-3', 's8-1', 's8-2', 's8-3', 's9-1', 's9-2', 's9-3'].map((s) => `plano90-ig-${s}`),
+  },
 ]
 export const PREFIXO_MOSAICO = 'mosaico-'
 export const COR_MOSAICO = '#A8634D' // terracota do site
