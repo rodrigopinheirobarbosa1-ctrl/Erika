@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { dataPublica, tituloPublico, urlArquivoPublico } from '../src/lib/postagens-publicas'
+import { dataPublica, ordemDoPlano, tituloPublico, urlArquivoPublico } from '../src/lib/postagens-publicas'
 import { POSTS_PACOTE } from '../src/lib/pacote-lancamento'
 
 test('título público tira o controle interno', () => {
@@ -20,4 +20,16 @@ test('data no horário de Brasília', () => {
 
 test('imagem pública passa pela rota que confere se o post foi postado', () => {
   assert.equal(urlArquivoPublico('abc'), '/api/publico/postagens/abc')
+})
+
+test('galeria na ordem do plano: o primeiro post aparece primeiro', () => {
+  const d = (s: string) => new Date(s)
+  const posts = [
+    { id: 'c', data: d('2026-12-10'), ordem: 0 },
+    { id: 'a', data: d('2026-12-01'), ordem: 0 },
+    { id: 'b2', data: d('2026-12-05'), ordem: 1 },
+    { id: 'b1', data: d('2026-12-05'), ordem: 0 },
+  ]
+  assert.deepEqual(ordemDoPlano(posts).map((p) => p.id), ['a', 'b1', 'b2', 'c'])
+  assert.equal(posts[0].id, 'c') // não altera a lista original
 })
