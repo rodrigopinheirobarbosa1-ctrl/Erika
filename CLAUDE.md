@@ -96,6 +96,14 @@ publique" (vale por cima do "não publique sem eu confirmar" das instruções de
   `<deployment>.vercel.app/api/mcp/<chave>/arquivo/<id>` (devolve `tipo;nome;base64`; a
   sessão não alcança o Blob nem o domínio). Resposta do Code = linha nova com origem CODE.
   Chave: variável PONTE_CHAVE na Vercel (produção); apagar desliga a ponte.
+- Pedidos de melhoria (`PedidoMelhoria`/`ArquivoPedido`, tela `/sistema/melhorias`): a psicóloga
+  (ou a secretária, `pedeMelhorias`) descreve em campos guiados (onde, como está, como quer,
+  urgência, até 3 prints reduzidos no navegador, Ctrl+V cola print). Status e resposta só
+  ADMIN/TOTAL (`trataMelhorias`); contador no menu só para o TOTAL (pedidos NOVO). Botão
+  "Copiar para o Claude" (`textoParaClaude`, `src/lib/pedidos-melhoria.ts`). Pelo conector da
+  ponte: `ver_pedidos_melhoria`, `ver_print_pedido` (devolve a imagem) e
+  `atualizar_pedido_melhoria`. Code lê na tabela `PedidoMelhoria`; prints pela mesma rota
+  `/api/mcp/<chave>/arquivo/<id>`. Ao terminar um pedido, marcar FEITO com resposta simples.
 - Enums do Prisma: usar os nomes (`'PRESENCIAL'`), valores em CENTAVOS, datas de calendário à meia-noite UTC.
 - O repositório é PÚBLICO: nunca commitar dados reais, documentos ou chaves.
 - Divulgação de psicólogo (CFP): sempre mostrar nome + CRP; não usar depoimentos de

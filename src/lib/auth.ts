@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation'
 import { createHmac, randomBytes } from 'node:crypto'
 import bcrypt from 'bcryptjs'
 import { db } from './db'
-import { gereUsuarios, veAtividades, veClinico, veFinanceiro, vePacientes, vePonte, type Papel } from './permissoes'
+import { gereUsuarios, pedeMelhorias, veAtividades, veClinico, veFinanceiro, vePacientes, vePonte, type Papel } from './permissoes'
 
 // Mesmo modelo de login do Mathima.
 const COOKIE = 'erika_sessao'
@@ -199,6 +199,19 @@ export async function exigirPonte(): Promise<UsuarioLogado> {
 export async function exigirPonteAction(): Promise<UsuarioLogado> {
   const usuario = await exigirUsuarioAction()
   if (!vePonte(usuario.papel)) throw new Error('Seu perfil não tem acesso à ponte com o chat.')
+  return usuario
+}
+
+/** Pedidos de melhoria do site (psicóloga, administrador e secretária). */
+export async function exigirMelhorias(): Promise<UsuarioLogado> {
+  const usuario = await exigirUsuario()
+  if (!pedeMelhorias(usuario.papel)) redirect('/sistema')
+  return usuario
+}
+
+export async function exigirMelhoriasAction(): Promise<UsuarioLogado> {
+  const usuario = await exigirUsuarioAction()
+  if (!pedeMelhorias(usuario.papel)) throw new Error('Seu perfil não tem acesso aos pedidos de melhoria.')
   return usuario
 }
 

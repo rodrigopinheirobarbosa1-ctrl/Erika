@@ -572,3 +572,59 @@ model ArquivoPonte {
 
   @@index([mensagemId])
 }
+
+enum PrioridadePedido {
+  QUANDO_DER
+  IMPORTANTE
+  URGENTE
+}
+
+enum StatusPedido {
+  NOVO
+  EM_ANALISE
+  EM_ANDAMENTO
+  FEITO
+  DESCARTADO
+}
+
+/// Pedidos de melhoria do site/sistema: a psicóloga (ou a secretária) descreve o
+/// que quer mudar em campos guiados; o administrador do sistema lê, acompanha o
+/// status e repassa ao Claude (texto pronto para copiar, ou o Claude lê pelo
+/// conector da ponte: ver_pedidos_melhoria). NUNCA dado de paciente aqui.
+model PedidoMelhoria {
+  id            String           @id @default(cuid())
+  /// Número curto para conversar ("pedido 7").
+  numero        Int              @unique @default(autoincrement())
+  titulo        String
+  /// Onde: site público, uma tela do sistema, Instagram...
+  pagina        String
+  hoje          String
+  desejado      String
+  prioridade    PrioridadePedido @default(IMPORTANTE)
+  status        StatusPedido     @default(NOVO)
+  /// Resposta/observação de quem trata o pedido (Rodrigo ou o Claude).
+  resposta      String?
+  criadoPorId   String?
+  criadoPorNome String
+  criadoEm      DateTime         @default(now())
+  atualizadoEm  DateTime         @updatedAt
+  concluidoEm   DateTime?
+  arquivos      ArquivoPedido[]
+
+  @@index([status, criadoEm])
+}
+
+model ArquivoPedido {
+  id        String         @id @default(cuid())
+  pedidoId  String
+  pedido    PedidoMelhoria @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  /// Caminho no Vercel Blob (loja privada), em pedidos/<pedidoId>/...
+  pathname  String         @unique
+  nome      String
+  tipo      String
+  tamanho   Int
+  ordem     Int            @default(0)
+  criadoEm  DateTime       @default(now())
+
+  @@index([pedidoId])
+}

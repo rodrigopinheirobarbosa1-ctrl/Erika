@@ -1,14 +1,16 @@
 import 'server-only'
-import { copy, put } from '@vercel/blob'
+import { copy, get, put } from '@vercel/blob'
 import { db } from '@/lib/db'
 import { site } from '@/lib/site'
 import { lerData } from '@/lib/formatos'
 import { FORMATOS, caminhoNoBlob, slug } from '@/lib/postagens'
 import { erroDaImagem, linkDeEnvio, tipoPelosBytes } from '@/lib/ponte'
+import { EM_ABERTO, PRIORIDADES, STATUS, concluidoAoMudar, ehStatus, textoParaClaude } from '@/lib/pedidos-melhoria'
 
 // Conector do chat do Claude (MCP, protocolo JSON-RPC por HTTP, sem estado).
 // O chat entra por /api/mcp/<PONTE_CHAVE>. Só mexe na ponte e nos posts do
-// Instagram: nada de pacientes, agenda, prontuário ou financeiro.
+// Instagram e nos pedidos de melhoria do site: nada de pacientes, agenda,
+// prontuário ou financeiro.
 
 export const VERSOES_PROTOCOLO = ['2025-06-18', '2025-03-26', '2024-11-05']
 
@@ -16,6 +18,7 @@ export const INSTRUCOES = [
   'Ponte entre você (chat do Claude) e o Claude Code do site/sistema da Érika Dias, psicóloga (CRP 01/31768).',
   'Use enviar_mensagem para mandar pedidos e considerações ao Code; depois envie as imagens pelo link que a ferramenta devolve (curl do seu ambiente de código) ou, se não tiver internet lá, por enviar_imagem_base64 (só imagens pequenas).',
   'criar_post coloca um post novo na tela "Posts do Instagram" do sistema; anexar_ao_post põe as imagens e a legenda num post que já existe (os do plano de 90 dias). A psicóloga revisa e posta. Nada é publicado no Instagram automaticamente.',
+  'Pedidos de melhoria do site (a psicóloga registra em Sistema → Melhorias do site): ver_pedidos_melhoria lista com o texto completo, ver_print_pedido mostra os prints, atualizar_pedido_melhoria muda o status e grava a resposta que ela lê.',
   'NUNCA envie dados de pacientes (nome, conversa, saúde). Regras do CFP: sempre nome + "Psicóloga" + CRP, sem preço, sem depoimento, sem promessa de resultado. Escreva "atendimento domiciliar", nunca "atendimento em casa".',
 ].join('\n')
 
@@ -85,6 +88,35 @@ export const FERRAMENTAS: Ferramenta[] = [
       required: ['mensagem_id', 'post_id', 'arquivo_ids'],
     },
   },
+  {
+    name: 'ver_pedidos_melhoria',
+    description: 'Lista os pedidos de melhoria do site/sistema que a psicóloga registrou (texto completo, urgência, status e ids dos prints). Padrão: só os em aberto, urgentes primeiro.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        todos: { type: 'boolean', description: 'Incluir os já feitos/descartados (padrão: não)' },
+        numero: { type: 'integer', minimum: 1, description: 'Só este pedido (nº)' },
+      },
+    },
+  },
+  {
+    name: 'ver_print_pedido',
+    description: 'Mostra um print (imagem) anexado a um pedido de melhoria. Use o id do print que ver_pedidos_melhoria lista.',
+    inputSchema: { type: 'object', properties: { print_id: texto('Id do print') }, required: ['print_id'] },
+  },
+  {
+    name: 'atualizar_pedido_melhoria',
+    description: 'Muda o status de um pedido de melhoria (NOVO, EM_ANALISE, EM_ANDAMENTO, FEITO, DESCARTADO) e grava a resposta que a psicóloga vê no sistema. Ao concluir, escreva em linguagem simples o que mudou.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        numero: { type: 'integer', minimum: 1, description: 'Nº do pedido' },
+        status: { type: 'string', enum: Object.keys(STATUS) },
+        resposta: texto('Resposta para a psicóloga (substitui a atual; omita para manter)', 5000),
+      },
+      required: ['numero', 'status'],
+    },
+  },
 ]
 
 class ErroFerramenta extends Error {}
@@ -116,8 +148,54 @@ export async function guardarImagemDaPonte(mensagemId: string, nomeOriginal: str
   return { id: a.id, nome, tamanho: bytes.length }
 }
 
-async function executar(nome: string, args: Record<string, unknown>): Promise<string> {
+type Conteudo = { type: 'text'; text: string } | { type: 'image'; data: string; mimeType: string }
+
+async function executar(nome: string, args: Record<string, unknown>): Promise<string | Conteudo[]> {
   switch (nome) {
+    case 'ver_pedidos_melhoria': {
+      const numero = Number(args.numero) || null
+      const pedidos = await db.pedidoMelhoria.findMany({
+        where: numero ? { numero } : args.todos === true ? {} : { status: { in: EM_ABERTO } },
+        orderBy: [{ criadoEm: 'asc' }],
+        take: 50,
+        include: { arquivos: { select: { id: true, nome: true }, orderBy: [{ ordem: 'asc' }, { criadoEm: 'asc' }] } },
+      })
+      if (!pedidos.length) return numero ? `Pedido nº ${numero} não encontrado.` : 'Nenhum pedido de melhoria em aberto.'
+      const peso = { URGENTE: 0, IMPORTANTE: 1, QUANDO_DER: 2 } as const
+      pedidos.sort((a, b) => peso[a.prioridade] - peso[b.prioridade] || a.criadoEm.getTime() - b.criadoEm.getTime())
+      return pedidos
+        .map((p) => {
+          const prints = p.arquivos.length ? `\n\nIds dos prints (ver_print_pedido): ${p.arquivos.map((a) => a.id).join(', ')}` : ''
+          return `## Status: ${STATUS[p.status].nome} (${p.status}) · ${PRIORIDADES[p.prioridade].nome}\n\n${textoParaClaude({ ...p, prints: p.arquivos.length })}${prints}`
+        })
+        .join('\n\n---\n\n')
+    }
+    case 'ver_print_pedido': {
+      const id = exigir(args.print_id, 'print_id', 40)
+      const a = await db.arquivoPedido.findUnique({ where: { id }, select: { pathname: true, tipo: true, nome: true, pedido: { select: { numero: true } } } })
+      if (!a) throw new ErroFerramenta('Print não encontrado (confira o id em ver_pedidos_melhoria).')
+      const lido = await get(a.pathname, { access: 'private' })
+      if (!lido || lido.statusCode !== 200 || !lido.stream) throw new ErroFerramenta('Não consegui ler o print no armazenamento.')
+      const bytes = Buffer.from(await new Response(lido.stream).arrayBuffer())
+      return [
+        { type: 'text', text: `Print "${a.nome}" do pedido nº ${a.pedido.numero}:` },
+        { type: 'image', data: bytes.toString('base64'), mimeType: a.tipo },
+      ]
+    }
+    case 'atualizar_pedido_melhoria': {
+      const numero = Number(args.numero)
+      if (!Number.isInteger(numero) || numero < 1) throw new ErroFerramenta('Faltou "numero" do pedido.')
+      const status = args.status
+      if (!ehStatus(status)) throw new ErroFerramenta('Status deve ser NOVO, EM_ANALISE, EM_ANDAMENTO, FEITO ou DESCARTADO.')
+      const antes = await db.pedidoMelhoria.findUnique({ where: { numero }, select: { id: true, status: true, concluidoEm: true, titulo: true } })
+      if (!antes) throw new ErroFerramenta(`Pedido nº ${numero} não encontrado.`)
+      const resposta = typeof args.resposta === 'string' && args.resposta.trim() ? args.resposta.trim().slice(0, 5000) : undefined
+      await db.pedidoMelhoria.update({ where: { numero }, data: { status, resposta, concluidoEm: concluidoAoMudar(status, antes.concluidoEm) } })
+      await db.auditoria.create({
+        data: { usuarioId: null, usuarioNome: 'Claude (chat)', acao: 'ALTERAR', entidade: 'PedidoMelhoria', entidadeId: antes.id, resumo: `Pedido de melhoria nº ${numero}: ${STATUS[antes.status].nome} → ${STATUS[status].nome}` },
+      })
+      return `Pedido nº ${numero} ("${antes.titulo}") agora está como ${STATUS[status].nome}.${resposta ? ' Resposta gravada: a psicóloga vê em Sistema → Melhorias do site.' : ''}`
+    }
     case 'enviar_mensagem': {
       const m = await db.mensagemPonte.create({ data: { origem: 'CHAT', titulo: exigir(args.titulo, 'titulo', 200), texto: exigir(args.texto, 'texto') } })
       const link = linkDeEnvio(site.url, m.id)
@@ -268,7 +346,8 @@ export async function responderMcp(p: Pedido): Promise<Resposta | null> {
       const nome = typeof p.params?.name === 'string' ? p.params.name : ''
       const args = (p.params?.arguments && typeof p.params.arguments === 'object' ? p.params.arguments : {}) as Record<string, unknown>
       try {
-        return ok({ content: [{ type: 'text', text: await executar(nome, args) }] })
+        const r = await executar(nome, args)
+        return ok({ content: typeof r === 'string' ? [{ type: 'text', text: r }] : r })
       } catch (e) {
         const msg = e instanceof ErroFerramenta ? e.message : 'Erro interno ao executar a ferramenta.'
         if (!(e instanceof ErroFerramenta)) console.error('ponte mcp', nome, e)

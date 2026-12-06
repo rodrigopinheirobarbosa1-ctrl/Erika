@@ -44,6 +44,10 @@ export const veAtividades = (p: Papel) => acessoTotal(p) || p === 'ASSISTENTE'
 export const veHistorico = (p: Papel) => acessoTotal(p)
 /** Ponte chat ↔ Code (mensagens e imagens do chat do Claude): psicóloga e administrador. */
 export const vePonte = (p: Papel) => acessoTotal(p)
+/** Pedir melhorias no site/sistema e acompanhar os pedidos (não são dados clínicos). */
+export const pedeMelhorias = (p: Papel) => acessoTotal(p) || p === 'ASSISTENTE'
+/** Mudar o status e responder aos pedidos de melhoria (psicóloga e administrador). */
+export const trataMelhorias = (p: Papel) => acessoTotal(p)
 /** Tela de usuários. */
 export const gereUsuarios = (p: Papel) => acessoTotal(p) || p === 'SUPORTE'
 

@@ -4,9 +4,9 @@ import Image from 'next/image'
 import Link from '@/components/link'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
-import { PAPEIS, gereUsuarios, registraPagamentos, veAgenda, veAtividades, veHistorico, vePacientes, vePonte, type Papel } from '@/lib/permissoes'
+import { PAPEIS, gereUsuarios, pedeMelhorias, registraPagamentos, veAgenda, veAtividades, veHistorico, vePacientes, vePonte, type Papel } from '@/lib/permissoes'
 
-type Item = { href: string; texto: string; pode?: (p: Papel) => boolean; contador?: 'pedidos' | 'lembretes' | 'atividades' }
+type Item = { href: string; texto: string; pode?: (p: Papel) => boolean; contador?: 'pedidos' | 'lembretes' | 'atividades' | 'melhorias' }
 
 const ITENS: Item[] = [
   { href: '/sistema', texto: 'Painel' },
@@ -20,6 +20,7 @@ const ITENS: Item[] = [
   { href: '/sistema/lembretes', texto: 'Lembretes', pode: veAgenda },
   { href: '/sistema/usuarios', texto: 'Usuários', pode: gereUsuarios },
   { href: '/sistema/historico', texto: 'Histórico de acessos', pode: veHistorico },
+  { href: '/sistema/melhorias', texto: 'Melhorias do site', contador: 'melhorias', pode: pedeMelhorias },
   { href: '/sistema/minha-senha', texto: 'Minha senha' },
 ]
 
@@ -38,11 +39,13 @@ export function Menu({
   novosPedidos = 0,
   lembretes = 0,
   atividades = 0,
+  melhorias = 0,
 }: {
   usuario: { nome: string; papel: Papel }
   novosPedidos?: number
   lembretes?: number
   atividades?: number
+  melhorias?: number
 }) {
   const caminho = usePathname()
   const [aberto, setAberto] = useState(false)
@@ -61,9 +64,9 @@ export function Menu({
               }`}
             >
               {item.texto}
-              {item.contador && { pedidos: novosPedidos, lembretes, atividades }[item.contador] > 0 && (
+              {item.contador && { pedidos: novosPedidos, lembretes, atividades, melhorias }[item.contador] > 0 && (
                 <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-semibold ${ativo(item.href) ? 'bg-white text-marca-700' : 'bg-amber-100 text-amber-800'}`}>
-                  {{ pedidos: novosPedidos, lembretes, atividades }[item.contador]}
+                  {{ pedidos: novosPedidos, lembretes, atividades, melhorias }[item.contador]}
                 </span>
               )}
             </Link>
@@ -100,7 +103,7 @@ export function Menu({
           aria-expanded={aberto}
         >
           {aberto ? 'Fechar' : 'Menu'}
-          {!aberto && novosPedidos + lembretes + atividades > 0 && <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-amber-500" />}
+          {!aberto && novosPedidos + lembretes + atividades + melhorias > 0 && <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-amber-500" />}
         </button>
       </div>
 

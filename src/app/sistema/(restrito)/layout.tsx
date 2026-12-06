@@ -21,10 +21,12 @@ export default async function LayoutRestrito({ children }: { children: React.Rea
         where: { ativo: true, feitaEm: null, data: { lte: lerData(hojeLocal())! }, OR: [{ responsavelId: usuario.id }, { responsavelId: null }] },
       })
     : 0
+  // Pedidos de melhoria novos (ainda ninguém olhou): avisa o administrador do sistema, que repassa ao Claude.
+  const melhorias = usuario.papel === 'TOTAL' ? await db.pedidoMelhoria.count({ where: { status: 'NOVO' } }) : 0
 
   return (
     <div className="flex min-h-screen flex-col bg-stone-50 lg:flex-row">
-      <Menu usuario={usuario} novosPedidos={novosPedidos} lembretes={lembretes} atividades={atividades} />
+      <Menu usuario={usuario} novosPedidos={novosPedidos} lembretes={lembretes} atividades={atividades} melhorias={melhorias} />
       <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
     </div>
   )
