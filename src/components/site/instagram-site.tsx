@@ -17,9 +17,9 @@ export function InstagramSite({ feed, destaques, perfil }: { feed: PostPublico[]
   const linkPerfil = perfil.instagram ? `https://instagram.com/${perfil.instagram}` : null
 
   return (
-    <div className="mx-auto max-w-3xl">
-      {/* Cabeçalho do perfil */}
-      <div className="flex items-center gap-5 px-1 sm:gap-8">
+    <div className="mx-auto max-w-2xl">
+      {/* Cabeçalho do perfil (centralizado a partir do tablet) */}
+      <div className="flex items-center gap-5 px-1 sm:justify-center sm:gap-8">
         <span className="shrink-0 rounded-full bg-gradient-to-tr from-terracota via-nude to-terracota-escuro p-[3px]">
           <span className="block rounded-full bg-creme p-[3px]">
             <Image src="/img/logo.png" alt="" width={96} height={96} className="h-20 w-20 rounded-full sm:h-24 sm:w-24" />
@@ -42,21 +42,24 @@ export function InstagramSite({ feed, destaques, perfil }: { feed: PostPublico[]
 
       {/* Destaques */}
       {destaques.length > 0 && (
-        <ul className="mt-8 flex gap-4 overflow-x-auto px-1 pb-2 sm:gap-6" aria-label="Destaques">
-          {destaques.map((d, i) => (
-            <li key={d.id} className="shrink-0">
-              <button type="button" onClick={() => setStory(i)} className="group flex w-[5rem] flex-col sm:w-24 items-center gap-1.5 text-center">
-                <span className="rounded-full p-[2px] ring-1 ring-nude transition group-hover:ring-terracota">
-                  {/* A capa é uma imagem alta (1080x1920) com o nome no meio: aproxima o centro para o nome encher a bolinha. */}
-                  <span className="block h-[4.5rem] w-[4.5rem] overflow-hidden rounded-full sm:h-20 sm:w-20">
-                    <Miniatura arquivo={d.arquivos[0]} sizes="160px" classe="h-full w-full scale-[1.45] object-cover" />
+        <div className="mt-8 overflow-x-auto px-1 pb-2">
+          {/* w-max + mx-auto: centraliza quando cabe; no celular, se não couber, rola de lado. */}
+          <ul className="mx-auto flex w-max gap-4 sm:gap-6" aria-label="Destaques">
+            {destaques.map((d, i) => (
+              <li key={d.id} className="shrink-0">
+                <button type="button" onClick={() => setStory(i)} className="group flex w-[5rem] flex-col sm:w-24 items-center gap-1.5 text-center">
+                  <span className="rounded-full p-[2px] ring-1 ring-nude transition group-hover:ring-terracota">
+                    {/* A capa é uma imagem alta (1080x1920) com o nome no meio: aproxima o centro para o nome encher a bolinha. */}
+                    <span className="block h-[4.5rem] w-[4.5rem] overflow-hidden rounded-full sm:h-20 sm:w-20">
+                      <Miniatura arquivo={d.arquivos[0]} sizes="160px" classe="h-full w-full scale-[1.45] object-cover" />
+                    </span>
                   </span>
-                </span>
-                <span className="w-full truncate text-xs text-tinta/80">{tituloPublico(d.titulo)}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
+                  <span className="w-full truncate text-xs text-tinta/80">{tituloPublico(d.titulo)}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
       {/* Grade de posts */}
