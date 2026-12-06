@@ -9,7 +9,7 @@ import { exigirAtividadesAction } from '@/lib/auth'
 import { auditar } from '@/lib/audit'
 import { lerData } from '@/lib/formatos'
 import { FORMATOS, MAXIMO_ARQUIVOS, caminhoNoBlob, erroDoArquivo, pertenceAoPost } from '@/lib/postagens'
-import { POSTS_MOSAICO, PREFIXO_MOSAICO, aplicarMosaico } from '@/lib/mosaico'
+import { BLOCOS_MOSAICO, PREFIXO_MOSAICO, aplicarMosaico } from '@/lib/mosaico'
 import { ATIVIDADES, POSTS_PLANO } from '@/lib/plano-90-dias'
 import { POSTS_PACOTE } from '@/lib/pacote-lancamento'
 import { POSTS_SEMANAS_4_6, observacaoCompleta } from '@/lib/posts-semanas-4-6'
@@ -246,46 +246,51 @@ export async function aplicarMosaicoNosPosts(_e: EstadoForm, _d: FormData): Prom
   const usuario = await exigirAtividadesAction()
   const feitos: number[] = []
   const problemas: string[] = []
+  const semImagem: number[] = []
   let jaTinham = 0
-  for (const [i, postagemId] of POSTS_MOSAICO.entries()) {
-    const numero = i + 1
-    const arquivo = await db.arquivoPostagem.findFirst({
-      where: { postagemId, postagem: { ativo: true } },
-      orderBy: [{ ordem: 'asc' }, { criadoEm: 'asc' }],
-      select: { id: true, pathname: true, nome: true, tipo: true },
-    })
-    if (!arquivo) {
-      problemas.push(`Post ${numero}: sem imagem`)
-      continue
-    }
-    if (arquivo.nome.startsWith(PREFIXO_MOSAICO)) {
-      jaTinham++
-      continue
-    }
-    if (!arquivo.tipo.startsWith('image/')) {
-      problemas.push(`Post ${numero}: a 1ª mídia não é imagem`)
-      continue
-    }
-    try {
-      const lido = await get(arquivo.pathname, { access: 'private' })
-      if (!lido || lido.statusCode !== 200 || !lido.stream) throw new Error('não achei a imagem no armazenamento')
-      const original = Buffer.from(await new Response(lido.stream).arrayBuffer())
-      const nova = await aplicarMosaico(original, numero)
-      const nome = `${PREFIXO_MOSAICO}${arquivo.nome.replace(/\.[a-z0-9]{2,5}$/i, '')}.png`.slice(0, 200)
-      const salvo = await put(caminhoNoBlob(postagemId, nome, 'image/png'), nova, { access: 'private', contentType: 'image/png', addRandomSuffix: true })
-      await db.arquivoPostagem.update({ where: { id: arquivo.id }, data: { pathname: salvo.pathname, nome, tipo: 'image/png', tamanho: nova.length } })
-      await del(arquivo.pathname).catch(() => {})
-      feitos.push(numero)
-    } catch (e) {
-      problemas.push(`Post ${numero}: ${e instanceof Error ? e.message : 'falhou'}`)
+  for (const bloco of BLOCOS_MOSAICO) {
+    for (const [i, postagemId] of bloco.posts.entries()) {
+      const pedaco = i + 1
+      const numero = bloco.primeiro + i
+      const arquivo = await db.arquivoPostagem.findFirst({
+        where: { postagemId, postagem: { ativo: true } },
+        orderBy: [{ ordem: 'asc' }, { criadoEm: 'asc' }],
+        select: { id: true, pathname: true, nome: true, tipo: true },
+      })
+      if (!arquivo) {
+        semImagem.push(numero)
+        continue
+      }
+      if (arquivo.nome.startsWith(PREFIXO_MOSAICO)) {
+        jaTinham++
+        continue
+      }
+      if (!arquivo.tipo.startsWith('image/')) {
+        problemas.push(`Post ${numero}: a 1ª mídia não é imagem`)
+        continue
+      }
+      try {
+        const lido = await get(arquivo.pathname, { access: 'private' })
+        if (!lido || lido.statusCode !== 200 || !lido.stream) throw new Error('não achei a imagem no armazenamento')
+        const original = Buffer.from(await new Response(lido.stream).arrayBuffer())
+        const nova = await aplicarMosaico(original, pedaco)
+        const nome = `${PREFIXO_MOSAICO}${arquivo.nome.replace(/\.[a-z0-9]{2,5}$/i, '')}.png`.slice(0, 200)
+        const salvo = await put(caminhoNoBlob(postagemId, nome, 'image/png'), nova, { access: 'private', contentType: 'image/png', addRandomSuffix: true })
+        await db.arquivoPostagem.update({ where: { id: arquivo.id }, data: { pathname: salvo.pathname, nome, tipo: 'image/png', tamanho: nova.length } })
+        await del(arquivo.pathname).catch(() => {})
+        feitos.push(numero)
+      } catch (e) {
+        problemas.push(`Post ${numero}: ${e instanceof Error ? e.message : 'falhou'}`)
+      }
     }
   }
   if (feitos.length) {
-    await auditar({ usuario, acao: 'ALTERAR', entidade: 'Postagem', entidadeId: POSTS_MOSAICO[0], resumo: `Aplicou o mosaico da logo nos posts ${feitos.join(', ')}` })
+    await auditar({ usuario, acao: 'ALTERAR', entidade: 'Postagem', entidadeId: BLOCOS_MOSAICO[0].posts[0], resumo: `Aplicou o mosaico da logo nos posts ${feitos.join(', ')}` })
     atualizar()
   }
-  if (problemas.length) return { erro: `Apliquei em ${feitos.length} post(s). Problemas: ${problemas.join('; ')}.` }
-  return { ok: feitos.length ? `Pronto! Mosaico aplicado em ${feitos.length} post(s)${jaTinham ? ` (${jaTinham} já tinham)` : ''}.` : 'Os 9 posts já estavam com o mosaico.' }
+  const faltam = semImagem.length ? ` Ainda sem imagem: ${semImagem.join(', ')}.` : ''
+  if (problemas.length) return { erro: `Apliquei em ${feitos.length} post(s). Problemas: ${problemas.join('; ')}.${faltam}` }
+  return { ok: feitos.length ? `Pronto! Mosaico aplicado em ${feitos.length} post(s)${jaTinham ? ` (${jaTinham} já tinham)` : ''}.${faltam}` : `Nenhum post novo para aplicar.${faltam}` }
 }
 
 /**

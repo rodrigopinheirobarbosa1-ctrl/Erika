@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import sharp from 'sharp'
-import { POSTS_MOSAICO, aplicarMosaico, faixaVisivel, posicaoNoMosaico, svgDoPedaco } from '../src/lib/mosaico'
+import { BLOCOS_MOSAICO, POSTS_MOSAICO, aplicarMosaico, faixaVisivel, posicaoNoMosaico, svgDoPedaco } from '../src/lib/mosaico'
 
 test('posição no perfil: Post 9 em cima à esquerda, Post 1 embaixo à direita', () => {
   assert.deepEqual(posicaoNoMosaico(9), { linha: 0, coluna: 0 })
@@ -47,4 +47,12 @@ test('aplica a marca d’água só na faixa visível e mantém o tamanho', async
   let menor = 255
   for (const v of data) if (v < menor) menor = v
   assert.ok(menor > 200, `ponto escuro demais: ${menor}`)
+})
+
+test('blocos do mosaico: 9 posts cada, sem repetir', () => {
+  const todos = BLOCOS_MOSAICO.flatMap((b) => b.posts)
+  for (const b of BLOCOS_MOSAICO) assert.equal(b.posts.length, 9)
+  assert.equal(new Set(todos).size, todos.length)
+  assert.deepEqual(BLOCOS_MOSAICO.map((b) => b.primeiro), [1, 10])
+  assert.equal(BLOCOS_MOSAICO[1].posts[0], 'plano90-ig-s4-1')
 })

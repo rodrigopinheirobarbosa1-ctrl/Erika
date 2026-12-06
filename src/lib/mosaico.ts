@@ -1,3 +1,4 @@
+import { POSTS_SEMANAS_4_6 } from '@/lib/posts-semanas-4-6'
 import { MONOGRAMA_ALTURA, MONOGRAMA_CAMINHO, MONOGRAMA_LARGURA, MONOGRAMA_TRANSFORMACAO } from '@/lib/mosaico-desenho'
 
 // Mosaico da logo no perfil do Instagram: o monograma, grande e clarinho, fica
@@ -8,6 +9,16 @@ import { MONOGRAMA_ALTURA, MONOGRAMA_CAMINHO, MONOGRAMA_LARGURA, MONOGRAMA_TRANS
 // isso o desenho é pensado só na faixa visível.
 
 export const POSTS_MOSAICO = Array.from({ length: 9 }, (_, i) => `plano90-ig${i + 1}`)
+
+/**
+ * Cada bloco de 9 posts monta uma logo inteira. Postados em ordem, o perfil mostra
+ * uma logo por bloco, a mais nova em cima. O número do pedaço (1 a 9) é a posição
+ * do post dentro do bloco.
+ */
+export const BLOCOS_MOSAICO: { titulo: string; primeiro: number; posts: string[] }[] = [
+  { titulo: 'Posts 1 a 9 (lançamento)', primeiro: 1, posts: POSTS_MOSAICO },
+  { titulo: 'Posts 10 a 18 (semanas 4 a 6)', primeiro: 10, posts: POSTS_SEMANAS_4_6.map((p) => p.id) },
+]
 export const PREFIXO_MOSAICO = 'mosaico-'
 export const COR_MOSAICO = '#A8634D' // terracota do site
 export const OPACIDADE_MOSAICO = 0.1

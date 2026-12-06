@@ -80,6 +80,8 @@ publique" (vale por cima do "não publique sem eu confirmar" das instruções de
   O botão lê o original no Blob, aplica com `sharp` no servidor, grava a nova
   (`mosaico-*`) e apaga a antiga; pode repetir (pula quem já tem). Depois dos 9, pode postar
   um por vez: o desenho fica torto até completar cada linha de 3 novos e volta a encaixar.
+  Blocos de 9 (`BLOCOS_MOSAICO`): posts 1-9 e 10-18 (`posts-semanas-4-6.ts`) montam uma logo
+  inteira cada; o pedaço é a posição do post dentro do bloco. Novo bloco = nova entrada ali.
 - Ponte chat ↔ Code (`MensagemPonte`/`ArquivoPonte`, tela `/sistema/ponte`, só ADMIN/TOTAL
   via `vePonte`): o chat do claude.ai entra por um conector MCP próprio
   (`/api/mcp/<PONTE_CHAVE>`, JSON-RPC por HTTP sem estado, `src/lib/ponte-mcp.ts`) com as
