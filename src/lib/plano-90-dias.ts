@@ -149,7 +149,8 @@ export const POSTS_PLANO: PostPlano[] = [
       atividade: `plano90-sem${i + 4}`,
       data: somar(seg, dias),
       ordem: 100 + i * 3 + j,
-      titulo: `${pilar}: ${tema}`,
+      // Continua a contagem dos 9 posts de lançamento: semana 4 começa no Post 10.
+      titulo: `Post ${10 + i * 3 + j} — ${pilar}: ${tema}`,
       observacao: `Semana ${i + 4} · ${pilar}.\n\n${ASSINATURA}`,
     })),
   ),

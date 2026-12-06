@@ -19,3 +19,10 @@ test('posts 10 a 18: regras do CFP e limites do Instagram', () => {
     assert.ok(!/atendimento em casa|e região|especialista|R\$/i.test(p.legenda), p.id)
   }
 })
+
+test('posts do plano numerados em sequência, sem reiniciar depois do 9', () => {
+  const numeros = POSTS_PLANO.map((p) => /^Post (\d+) — /.exec(p.titulo)?.[1]).filter(Boolean).map(Number)
+  assert.deepEqual(numeros, Array.from({ length: numeros.length }, (_, i) => i + 1))
+  assert.equal(numeros.length, 36)
+  assert.ok(POSTS_PLANO.find((p) => p.id === 'plano90-ig-s7-1')?.titulo.startsWith('Post 19 — '))
+})
