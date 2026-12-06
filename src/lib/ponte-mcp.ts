@@ -1,0 +1,218 @@
+import 'server-only'
+import { copy, put } from '@vercel/blob'
+import { db } from '@/lib/db'
+import { site } from '@/lib/site'
+import { lerData } from '@/lib/formatos'
+import { FORMATOS, caminhoNoBlob, slug } from '@/lib/postagens'
+import { erroDaImagem, linkDeEnvio, tipoPelosBytes } from '@/lib/ponte'
+
+// Conector do chat do Claude (MCP, protocolo JSON-RPC por HTTP, sem estado).
+// O chat entra por /api/mcp/<PONTE_CHAVE>. Só mexe na ponte e nos posts do
+// Instagram: nada de pacientes, agenda, prontuário ou financeiro.
+
+export const VERSOES_PROTOCOLO = ['2025-06-18', '2025-03-26', '2024-11-05']
+
+export const INSTRUCOES = [
+  'Ponte entre você (chat do Claude) e o Claude Code do site/sistema da Érika Dias, psicóloga (CRP 01/31768).',
+  'Use enviar_mensagem para mandar pedidos e considerações ao Code; depois envie as imagens pelo link que a ferramenta devolve (curl do seu ambiente de código) ou, se não tiver internet lá, por enviar_imagem_base64 (só imagens pequenas).',
+  'criar_post coloca um post pronto na tela "Posts do Instagram" do sistema, para a psicóloga revisar e postar. Nada é publicado no Instagram automaticamente.',
+  'NUNCA envie dados de pacientes (nome, conversa, saúde). Regras do CFP: sempre nome + "Psicóloga" + CRP, sem preço, sem depoimento, sem promessa de resultado. Escreva "atendimento domiciliar", nunca "atendimento em casa".',
+].join('\n')
+
+type Ferramenta = { name: string; description: string; inputSchema: Record<string, unknown> }
+
+const texto = (descricao: string, maximo?: number) => ({ type: 'string', description: descricao, ...(maximo ? { maxLength: maximo } : {}) })
+
+export const FERRAMENTAS: Ferramenta[] = [
+  {
+    name: 'enviar_mensagem',
+    description: 'Manda uma mensagem (pedido, considerações, relatório) para o Claude Code. Devolve o id da mensagem e um link para enviar imagens a ela (válido por 1 hora).',
+    inputSchema: { type: 'object', properties: { titulo: texto('Assunto curto', 200), texto: texto('Conteúdo, em português (pode usar markdown)', 20000) }, required: ['titulo', 'texto'] },
+  },
+  {
+    name: 'link_para_imagem',
+    description: 'Gera um novo link (1 hora) para enviar imagens a uma mensagem já criada. Uso: curl -X POST --data-binary @arquivo.png -H "Content-Type: image/png" "<link>&nome=arquivo.png"',
+    inputSchema: { type: 'object', properties: { mensagem_id: texto('id devolvido por enviar_mensagem') }, required: ['mensagem_id'] },
+  },
+  {
+    name: 'enviar_imagem_base64',
+    description: 'Alternativa sem internet no ambiente de código: anexa uma imagem PEQUENA (até ~1 MB) em base64 a uma mensagem. Prefira o link de envio.',
+    inputSchema: {
+      type: 'object',
+      properties: { mensagem_id: texto('id da mensagem'), nome: texto('Nome do arquivo, ex.: post-10.png', 120), base64: texto('Conteúdo da imagem em base64 (PNG, JPG ou WEBP)') },
+      required: ['mensagem_id', 'nome', 'base64'],
+    },
+  },
+  {
+    name: 'ler_mensagens',
+    description: 'Lista as mensagens recentes da ponte (do chat, do Code e do usuário), a mais nova primeiro, com o texto e quantas imagens cada uma tem.',
+    inputSchema: { type: 'object', properties: { limite: { type: 'integer', minimum: 1, maximum: 50, description: 'Quantas (padrão 10)' } } },
+  },
+  {
+    name: 'ver_posts',
+    description: 'Lista os posts do Instagram cadastrados no sistema (título, data prevista, formato, se já foi postado, quantas imagens).',
+    inputSchema: { type: 'object', properties: { so_pendentes: { type: 'boolean', description: 'Só os ainda não postados (padrão: sim)' } } },
+  },
+  {
+    name: 'criar_post',
+    description: 'Cria um post na tela "Posts do Instagram" com as imagens de uma mensagem da ponte (na ordem em que foram enviadas = ordem do carrossel), para a psicóloga revisar e postar.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        mensagem_id: texto('Mensagem cujas imagens vão para o post'),
+        titulo: texto('Nome interno, ex.: "Post 10 — Sono no puerpério"', 200),
+        data: texto('Data prevista AAAA-MM-DD'),
+        formato: { type: 'string', enum: Object.keys(FORMATOS), description: 'FEED, CARROSSEL, REELS ou STORIES' },
+        legenda: texto('Legenda pronta para colar no Instagram', 2200),
+        observacao: texto('Dicas para a psicóloga (horário, primeiro comentário...)', 2000),
+      },
+      required: ['mensagem_id', 'titulo', 'data', 'formato'],
+    },
+  },
+]
+
+class ErroFerramenta extends Error {}
+const exigir = (v: unknown, nome: string, max = 20000): string => {
+  if (typeof v !== 'string' || !v.trim()) throw new ErroFerramenta(`Faltou "${nome}".`)
+  if (v.length > max) throw new ErroFerramenta(`"${nome}" passou de ${max} caracteres.`)
+  return v.trim()
+}
+const dataBr = (d: Date) => d.toISOString().slice(0, 10)
+
+async function mensagemExiste(id: string) {
+  const m = await db.mensagemPonte.findUnique({ where: { id }, select: { id: true, _count: { select: { arquivos: true } } } })
+  if (!m) throw new ErroFerramenta('Mensagem não encontrada (confira o mensagem_id).')
+  return m
+}
+
+/** Grava a imagem no Blob e liga à mensagem. Usado pelo link de envio e pelo base64. */
+export async function guardarImagemDaPonte(mensagemId: string, nomeOriginal: string, bytes: Uint8Array, tipoDeclarado: string): Promise<{ id: string; nome: string; tamanho: number }> {
+  const m = await mensagemExiste(mensagemId)
+  if (m._count.arquivos >= 20) throw new ErroFerramenta('Máximo de 20 imagens por mensagem.')
+  const tipo = tipoPelosBytes(bytes)
+  const erro = erroDaImagem(tipo ?? tipoDeclarado, bytes.length) ?? (tipo ? null : 'O arquivo não parece ser PNG, JPG ou WEBP.')
+  if (erro || !tipo) throw new ErroFerramenta(erro ?? 'Tipo de arquivo não reconhecido.')
+  const nome = (nomeOriginal || 'imagem').replace(/[^\p{L}\p{N}._ -]/gu, '').slice(0, 120) || 'imagem'
+  const base = slug(nome.replace(/\.[a-z0-9]{2,5}$/i, ''), 40) || 'imagem'
+  const ext = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }[tipo]
+  const salvo = await put(`ponte/${mensagemId}/${base}.${ext}`, Buffer.from(bytes), { access: 'private', contentType: tipo, addRandomSuffix: true })
+  const a = await db.arquivoPonte.create({ data: { mensagemId, pathname: salvo.pathname, nome, tipo, tamanho: bytes.length } })
+  return { id: a.id, nome, tamanho: bytes.length }
+}
+
+async function executar(nome: string, args: Record<string, unknown>): Promise<string> {
+  switch (nome) {
+    case 'enviar_mensagem': {
+      const m = await db.mensagemPonte.create({ data: { origem: 'CHAT', titulo: exigir(args.titulo, 'titulo', 200), texto: exigir(args.texto, 'texto') } })
+      const link = linkDeEnvio(site.url, m.id)
+      return [
+        `Mensagem recebida (id ${m.id}). O Code e o usuário veem em Sistema → "Chat ↔ Code".`,
+        link
+          ? `Para anexar imagens (link válido por 1 hora; repita o comando para cada arquivo, na ordem do carrossel):\ncurl -sS -X POST --data-binary @ARQUIVO.png -H "Content-Type: image/png" "${link}&nome=ARQUIVO.png"`
+          : 'O envio de imagens está desligado (falta PONTE_CHAVE).',
+      ].join('\n\n')
+    }
+    case 'link_para_imagem': {
+      const id = exigir(args.mensagem_id, 'mensagem_id', 40)
+      await mensagemExiste(id)
+      const link = linkDeEnvio(site.url, id)
+      if (!link) throw new ErroFerramenta('Envio de imagens desligado.')
+      return `Link (1 hora):\ncurl -sS -X POST --data-binary @ARQUIVO.png -H "Content-Type: image/png" "${link}&nome=ARQUIVO.png"`
+    }
+    case 'enviar_imagem_base64': {
+      const id = exigir(args.mensagem_id, 'mensagem_id', 40)
+      const b64 = exigir(args.base64, 'base64', 1_500_000).replace(/^data:[^,]+,/, '').replace(/\s+/g, '')
+      const bytes = Buffer.from(b64, 'base64')
+      const r = await guardarImagemDaPonte(id, typeof args.nome === 'string' ? args.nome : 'imagem.png', bytes, '')
+      return `Imagem "${r.nome}" anexada (${Math.round(r.tamanho / 1024)} KB).`
+    }
+    case 'ler_mensagens': {
+      const limite = Math.min(50, Math.max(1, Number(args.limite) || 10))
+      const lista = await db.mensagemPonte.findMany({
+        orderBy: [{ criadoEm: 'desc' }, { id: 'desc' }],
+        take: limite,
+        select: { id: true, origem: true, titulo: true, texto: true, criadoEm: true, lidaEm: true, postagemId: true, _count: { select: { arquivos: true } } },
+      })
+      if (!lista.length) return 'Nenhuma mensagem ainda.'
+      const quem = { CHAT: 'Chat', CODE: 'Claude Code', USUARIO: 'Usuário' } as const
+      return lista
+        .map((m) => `### ${m.titulo}\n${quem[m.origem]} · ${m.criadoEm.toISOString()} · id ${m.id} · ${m._count.arquivos} imagem(ns)${m.lidaEm ? ' · lida' : ''}${m.postagemId ? ` · virou o post ${m.postagemId}` : ''}\n\n${m.texto}`)
+        .join('\n\n---\n\n')
+    }
+    case 'ver_posts': {
+      const pendentes = args.so_pendentes !== false
+      const posts = await db.postagem.findMany({
+        where: { ativo: true, ...(pendentes ? { postadaEm: null } : {}) },
+        orderBy: [{ data: 'asc' }, { ordem: 'asc' }],
+        take: 60,
+        select: { id: true, titulo: true, data: true, formato: true, postadaEm: true, _count: { select: { arquivos: true } } },
+      })
+      if (!posts.length) return pendentes ? 'Nenhum post pendente.' : 'Nenhum post cadastrado.'
+      return posts.map((p) => `- ${dataBr(p.data)} · ${p.titulo} · ${p.formato} · ${p._count.arquivos} arquivo(s) · ${p.postadaEm ? 'postado' : 'a postar'} (id ${p.id})`).join('\n')
+    }
+    case 'criar_post': {
+      const id = exigir(args.mensagem_id, 'mensagem_id', 40)
+      const titulo = exigir(args.titulo, 'titulo', 200)
+      const data = lerData(exigir(args.data, 'data', 10))
+      if (!data) throw new ErroFerramenta('Data inválida: use AAAA-MM-DD.')
+      const formato = exigir(args.formato, 'formato', 20)
+      if (!(formato in FORMATOS)) throw new ErroFerramenta('Formato deve ser FEED, CARROSSEL, REELS ou STORIES.')
+      const opcional = (v: unknown, max: number) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null)
+      const mensagem = await db.mensagemPonte.findUnique({ where: { id }, include: { arquivos: { orderBy: [{ criadoEm: 'asc' }, { id: 'asc' }] } } })
+      if (!mensagem) throw new ErroFerramenta('Mensagem não encontrada.')
+      if (!mensagem.arquivos.length) throw new ErroFerramenta('A mensagem não tem imagens: envie as imagens antes de criar o post.')
+      if (mensagem.postagemId) throw new ErroFerramenta(`Esta mensagem já virou o post ${mensagem.postagemId}.`)
+      const post = await db.postagem.create({
+        data: { titulo, data, formato, legenda: opcional(args.legenda, 2200), observacao: opcional(args.observacao, 2000), criadoPorNome: 'Claude (chat)' },
+      })
+      // Copia as imagens para a pasta do post (a mensagem continua com as dela).
+      for (const [i, a] of mensagem.arquivos.entries()) {
+        const destino = await copy(a.pathname, caminhoNoBlob(post.id, a.nome, a.tipo), { access: 'private', addRandomSuffix: true, contentType: a.tipo })
+        await db.arquivoPostagem.create({ data: { postagemId: post.id, pathname: destino.pathname, nome: a.nome, tipo: a.tipo, tamanho: a.tamanho, ordem: i + 1 } })
+      }
+      await db.mensagemPonte.update({ where: { id }, data: { postagemId: post.id } })
+      await db.auditoria.create({ data: { usuarioId: null, usuarioNome: 'Claude (chat)', acao: 'CRIAR', entidade: 'Postagem', entidadeId: post.id, resumo: `Criou o post "${titulo}" pela ponte do chat` } })
+      return `Post criado (id ${post.id}) com ${mensagem.arquivos.length} imagem(ns), previsto para ${dataBr(data)}. A psicóloga vê em Sistema → Posts do Instagram.`
+    }
+    default:
+      throw new ErroFerramenta(`Ferramenta desconhecida: ${nome}`)
+  }
+}
+
+type Pedido = { jsonrpc?: string; id?: string | number | null; method?: string; params?: Record<string, unknown> }
+type Resposta = { jsonrpc: '2.0'; id: string | number | null; result?: unknown; error?: { code: number; message: string } }
+
+/** Responde um pedido JSON-RPC do MCP. Notificação (sem id) devolve null. */
+export async function responderMcp(p: Pedido): Promise<Resposta | null> {
+  const id = p.id ?? null
+  const ok = (result: unknown): Resposta => ({ jsonrpc: '2.0', id, result })
+  if (p.id === undefined || p.id === null) return null // notificação: nada a responder
+  switch (p.method) {
+    case 'initialize': {
+      const pedida = typeof p.params?.protocolVersion === 'string' ? p.params.protocolVersion : ''
+      return ok({
+        protocolVersion: VERSOES_PROTOCOLO.includes(pedida) ? pedida : VERSOES_PROTOCOLO[0],
+        capabilities: { tools: { listChanged: false } },
+        serverInfo: { name: 'erika-dias-ponte', version: '1.0.0' },
+        instructions: INSTRUCOES,
+      })
+    }
+    case 'ping':
+      return ok({})
+    case 'tools/list':
+      return ok({ tools: FERRAMENTAS })
+    case 'tools/call': {
+      const nome = typeof p.params?.name === 'string' ? p.params.name : ''
+      const args = (p.params?.arguments && typeof p.params.arguments === 'object' ? p.params.arguments : {}) as Record<string, unknown>
+      try {
+        return ok({ content: [{ type: 'text', text: await executar(nome, args) }] })
+      } catch (e) {
+        const msg = e instanceof ErroFerramenta ? e.message : 'Erro interno ao executar a ferramenta.'
+        if (!(e instanceof ErroFerramenta)) console.error('ponte mcp', nome, e)
+        return ok({ content: [{ type: 'text', text: msg }], isError: true })
+      }
+    }
+    default:
+      return { jsonrpc: '2.0', id, error: { code: -32601, message: `Método não suportado: ${p.method}` } }
+  }
+}

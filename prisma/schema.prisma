@@ -532,3 +532,43 @@ model ArquivoPostagem {
 
   @@index([postagemId, ordem])
 }
+
+/// Quem escreveu a mensagem da ponte chat ↔ Code.
+enum OrigemMensagem {
+  CHAT
+  CODE
+  USUARIO
+}
+
+/// Ponte de comunicação entre o chat do Claude (claude.ai, pelo conector em
+/// /api/mcp/[chave]) e as sessões do Claude Code: texto com as considerações e
+/// imagens (ex.: arte de um post). NUNCA dados de pacientes (o conector não lê
+/// nem recebe nada clínico).
+model MensagemPonte {
+  id        String          @id @default(cuid())
+  origem    OrigemMensagem
+  titulo    String
+  texto     String
+  /// Quando alguém (usuário ou Code) marcou como lida/tratada.
+  lidaEm    DateTime?
+  /// Post criado a partir desta mensagem, se houver.
+  postagemId String?
+  criadoEm  DateTime        @default(now())
+  arquivos  ArquivoPonte[]
+
+  @@index([criadoEm])
+}
+
+model ArquivoPonte {
+  id         String        @id @default(cuid())
+  mensagemId String
+  mensagem   MensagemPonte @relation(fields: [mensagemId], references: [id], onDelete: Cascade)
+  /// Caminho no Vercel Blob (loja privada), em ponte/<mensagemId>/...
+  pathname   String        @unique
+  nome       String
+  tipo       String
+  tamanho    Int
+  criadoEm   DateTime      @default(now())
+
+  @@index([mensagemId])
+}

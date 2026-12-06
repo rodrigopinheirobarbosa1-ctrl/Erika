@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation'
 import { createHmac, randomBytes } from 'node:crypto'
 import bcrypt from 'bcryptjs'
 import { db } from './db'
-import { gereUsuarios, veAtividades, veClinico, veFinanceiro, vePacientes, type Papel } from './permissoes'
+import { gereUsuarios, veAtividades, veClinico, veFinanceiro, vePacientes, vePonte, type Papel } from './permissoes'
 
 // Mesmo modelo de login do Mathima.
 const COOKIE = 'erika_sessao'
@@ -186,6 +186,19 @@ export async function exigirAtividades(): Promise<UsuarioLogado> {
 export async function exigirAtividadesAction(): Promise<UsuarioLogado> {
   const usuario = await exigirUsuarioAction()
   if (!veAtividades(usuario.papel)) throw new Error('Seu perfil não tem acesso às atividades.')
+  return usuario
+}
+
+/** Ponte chat ↔ Code (psicóloga e administrador do sistema). */
+export async function exigirPonte(): Promise<UsuarioLogado> {
+  const usuario = await exigirUsuario()
+  if (!vePonte(usuario.papel)) redirect('/sistema')
+  return usuario
+}
+
+export async function exigirPonteAction(): Promise<UsuarioLogado> {
+  const usuario = await exigirUsuarioAction()
+  if (!vePonte(usuario.papel)) throw new Error('Seu perfil não tem acesso à ponte com o chat.')
   return usuario
 }
 

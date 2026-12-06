@@ -80,6 +80,18 @@ publique" (vale por cima do "não publique sem eu confirmar" das instruções de
   O botão lê o original no Blob, aplica com `sharp` no servidor, grava a nova
   (`mosaico-*`) e apaga a antiga; pode repetir (pula quem já tem). Depois dos 9, pode postar
   um por vez: o desenho fica torto até completar cada linha de 3 novos e volta a encaixar.
+- Ponte chat ↔ Code (`MensagemPonte`/`ArquivoPonte`, tela `/sistema/ponte`, só ADMIN/TOTAL
+  via `vePonte`): o chat do claude.ai entra por um conector MCP próprio
+  (`/api/mcp/<PONTE_CHAVE>`, JSON-RPC por HTTP sem estado, `src/lib/ponte-mcp.ts`) com as
+  ferramentas enviar_mensagem, link_para_imagem, enviar_imagem_base64, ler_mensagens,
+  ver_posts e criar_post. Imagens: o chat faz `curl --data-binary` num link assinado de
+  1 hora (`/api/ponte/enviar/[id]`, HMAC com a PONTE_CHAVE, sem expor a chave), Blob
+  privado em `ponte/<id>/`. criar_post copia as imagens para um post novo (a psicóloga
+  revisa). NUNCA dado de paciente pela ponte. **Como o Code lê:** texto pelo banco (Neon,
+  tabela MensagemPonte, origem CHAT); imagem por `mcp__Vercel__web_fetch_vercel_url` em
+  `<deployment>.vercel.app/api/mcp/<chave>/arquivo/<id>` (devolve `tipo;nome;base64`; a
+  sessão não alcança o Blob nem o domínio). Resposta do Code = linha nova com origem CODE.
+  Chave: variável PONTE_CHAVE na Vercel (produção); apagar desliga a ponte.
 - Enums do Prisma: usar os nomes (`'PRESENCIAL'`), valores em CENTAVOS, datas de calendário à meia-noite UTC.
 - O repositório é PÚBLICO: nunca commitar dados reais, documentos ou chaves.
 - Divulgação de psicólogo (CFP): sempre mostrar nome + CRP; não usar depoimentos de

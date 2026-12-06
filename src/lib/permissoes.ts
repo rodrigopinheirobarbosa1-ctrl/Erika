@@ -42,6 +42,8 @@ export const veFinanceiro = (p: Papel) => acessoTotal(p)
 export const veAtividades = (p: Papel) => acessoTotal(p) || p === 'ASSISTENTE'
 /** Histórico de acessos (cita nomes de pacientes). */
 export const veHistorico = (p: Papel) => acessoTotal(p)
+/** Ponte chat ↔ Code (mensagens e imagens do chat do Claude): psicóloga e administrador. */
+export const vePonte = (p: Papel) => acessoTotal(p)
 /** Tela de usuários. */
 export const gereUsuarios = (p: Papel) => acessoTotal(p) || p === 'SUPORTE'
 
