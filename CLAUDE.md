@@ -84,7 +84,8 @@ publique" (vale por cima do "não publique sem eu confirmar" das instruções de
   via `vePonte`): o chat do claude.ai entra por um conector MCP próprio
   (`/api/mcp/<PONTE_CHAVE>`, JSON-RPC por HTTP sem estado, `src/lib/ponte-mcp.ts`) com as
   ferramentas enviar_mensagem, link_para_imagem, enviar_imagem_base64, ler_mensagens,
-  ver_posts e criar_post. Imagens: o chat faz `curl --data-binary` num link assinado de
+  ver_posts, criar_post e anexar_ao_post (põe imagens/legenda num post que JÁ existe, ex.: plano90-*, só se
+  ainda sem arquivos e não postado). Imagens: o chat faz `curl --data-binary` num link assinado de
   1 hora (`/api/ponte/enviar/[id]`, HMAC com a PONTE_CHAVE, sem expor a chave), Blob
   privado em `ponte/<id>/`. criar_post copia as imagens para um post novo (a psicóloga
   revisa). NUNCA dado de paciente pela ponte. **Como o Code lê:** texto pelo banco (Neon,

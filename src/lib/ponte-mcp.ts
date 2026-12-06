@@ -15,7 +15,7 @@ export const VERSOES_PROTOCOLO = ['2025-06-18', '2025-03-26', '2024-11-05']
 export const INSTRUCOES = [
   'Ponte entre você (chat do Claude) e o Claude Code do site/sistema da Érika Dias, psicóloga (CRP 01/31768).',
   'Use enviar_mensagem para mandar pedidos e considerações ao Code; depois envie as imagens pelo link que a ferramenta devolve (curl do seu ambiente de código) ou, se não tiver internet lá, por enviar_imagem_base64 (só imagens pequenas).',
-  'criar_post coloca um post pronto na tela "Posts do Instagram" do sistema, para a psicóloga revisar e postar. Nada é publicado no Instagram automaticamente.',
+  'criar_post coloca um post novo na tela "Posts do Instagram" do sistema; anexar_ao_post põe as imagens e a legenda num post que já existe (os do plano de 90 dias). A psicóloga revisa e posta. Nada é publicado no Instagram automaticamente.',
   'NUNCA envie dados de pacientes (nome, conversa, saúde). Regras do CFP: sempre nome + "Psicóloga" + CRP, sem preço, sem depoimento, sem promessa de resultado. Escreva "atendimento domiciliar", nunca "atendimento em casa".',
 ].join('\n')
 
@@ -67,6 +67,22 @@ export const FERRAMENTAS: Ferramenta[] = [
         observacao: texto('Dicas para a psicóloga (horário, primeiro comentário...)', 2000),
       },
       required: ['mensagem_id', 'titulo', 'data', 'formato'],
+    },
+  },
+  {
+    name: 'anexar_ao_post',
+    description: 'Anexa imagens de uma mensagem da ponte a um post que JÁ EXISTE (ex.: os do plano de 90 dias, ids plano90-*) e grava a legenda e a observação. Só funciona em post ainda sem imagens e não postado. Use ver_posts para achar o id do post e ler_mensagens para os ids das imagens.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        mensagem_id: texto('Mensagem onde estão as imagens'),
+        post_id: texto('Id do post que já existe, ex.: plano90-ig-s4-1'),
+        arquivo_ids: { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: 10, description: 'Ids das imagens da mensagem, na ordem do carrossel (1ª = capa)' },
+        legenda: texto('Legenda pronta para colar no Instagram (substitui a atual)', 2200),
+        observacao: texto('Dicas para a psicóloga (substitui a atual)', 2000),
+        formato: { type: 'string', enum: Object.keys(FORMATOS), description: 'FEED, CARROSSEL, REELS ou STORIES (opcional)' },
+      },
+      required: ['mensagem_id', 'post_id', 'arquivo_ids'],
     },
   },
 ]
@@ -173,6 +189,35 @@ async function executar(nome: string, args: Record<string, unknown>): Promise<st
       await db.mensagemPonte.update({ where: { id }, data: { postagemId: post.id } })
       await db.auditoria.create({ data: { usuarioId: null, usuarioNome: 'Claude (chat)', acao: 'CRIAR', entidade: 'Postagem', entidadeId: post.id, resumo: `Criou o post "${titulo}" pela ponte do chat` } })
       return `Post criado (id ${post.id}) com ${mensagem.arquivos.length} imagem(ns), previsto para ${dataBr(data)}. A psicóloga vê em Sistema → Posts do Instagram.`
+    }
+    case 'anexar_ao_post': {
+      const id = exigir(args.mensagem_id, 'mensagem_id', 40)
+      const postId = exigir(args.post_id, 'post_id', 40)
+      const ids = Array.isArray(args.arquivo_ids) ? args.arquivo_ids.filter((x): x is string => typeof x === 'string' && !!x.trim()).map((x) => x.trim()) : []
+      if (!ids.length) throw new ErroFerramenta('Faltou "arquivo_ids" (lista com os ids das imagens).')
+      if (ids.length > 10) throw new ErroFerramenta('No máximo 10 imagens por post.')
+      if (new Set(ids).size !== ids.length) throw new ErroFerramenta('Há imagem repetida em "arquivo_ids".')
+      const formato = typeof args.formato === 'string' && args.formato.trim() ? args.formato.trim() : null
+      if (formato && !(formato in FORMATOS)) throw new ErroFerramenta('Formato deve ser FEED, CARROSSEL, REELS ou STORIES.')
+      const opcional = (v: unknown, max: number) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : undefined)
+      const post = await db.postagem.findUnique({ where: { id: postId }, select: { id: true, titulo: true, ativo: true, postadaEm: true, _count: { select: { arquivos: true } } } })
+      if (!post || !post.ativo) throw new ErroFerramenta('Post não encontrado (confira o post_id com ver_posts).')
+      if (post.postadaEm) throw new ErroFerramenta('Este post já foi marcado como postado: não mexo nele.')
+      if (post._count.arquivos) throw new ErroFerramenta(`O post já tem ${post._count.arquivos} arquivo(s). Para trocar, a psicóloga remove na tela do post antes.`)
+      const arquivos = await db.arquivoPonte.findMany({ where: { id: { in: ids }, mensagemId: id } })
+      if (arquivos.length !== ids.length) throw new ErroFerramenta('Alguma imagem não pertence a essa mensagem (confira os ids com ler_mensagens).')
+      const porId = new Map(arquivos.map((a) => [a.id, a]))
+      for (const [i, arqId] of ids.entries()) {
+        const a = porId.get(arqId)!
+        const destino = await copy(a.pathname, caminhoNoBlob(post.id, a.nome, a.tipo), { access: 'private', addRandomSuffix: true, contentType: a.tipo })
+        await db.arquivoPostagem.create({ data: { postagemId: post.id, pathname: destino.pathname, nome: a.nome, tipo: a.tipo, tamanho: a.tamanho, ordem: i + 1 } })
+      }
+      await db.postagem.update({
+        where: { id: post.id },
+        data: { legenda: opcional(args.legenda, 2200), observacao: opcional(args.observacao, 2000), ...(formato ? { formato } : {}) },
+      })
+      await db.auditoria.create({ data: { usuarioId: null, usuarioNome: 'Claude (chat)', acao: 'ALTERAR', entidade: 'Postagem', entidadeId: post.id, resumo: `Anexou ${ids.length} imagem(ns) ao post "${post.titulo}" pela ponte do chat` } })
+      return `Pronto: ${ids.length} imagem(ns) no post "${post.titulo}" (id ${post.id}). Não foi marcado como postado; a psicóloga revisa em Sistema → Posts do Instagram.`
     }
     default:
       throw new ErroFerramenta(`Ferramenta desconhecida: ${nome}`)
