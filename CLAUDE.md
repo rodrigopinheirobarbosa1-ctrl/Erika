@@ -66,6 +66,10 @@ navegador), juntar ao ramo de produção e AVISAR o que foi ao ar.
   imagens) em `src/lib/pacote-lancamento.ts`; as IMAGENS não vão para o repositório: a tela
   `/sistema/instagram/importar` abre o .zip no navegador e envia cada uma ao post certo.
   Nunca escrever "atendimento em casa" (ambíguo): "atendimento domiciliar".
+  Galeria pública na home (`src/components/site/instagram-site.tsx`, `src/lib/postagens-publicas.ts`):
+  só posts ATIVOS e marcados como POSTADO; imagens pela rota pública
+  `/api/publico/postagens/[id]` (confere postado; o Blob segue privado). Home tem
+  `revalidate` e as ações de post chamam `revalidatePath('/')`. Destaque: imagem 1 = capa.
 - Enums do Prisma: usar os nomes (`'PRESENCIAL'`), valores em CENTAVOS, datas de calendário à meia-noite UTC.
 - O repositório é PÚBLICO: nunca commitar dados reais, documentos ou chaves.
 - Divulgação de psicólogo (CFP): sempre mostrar nome + CRP; não usar depoimentos de
