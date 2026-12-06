@@ -11,7 +11,9 @@ dev: explicar passos em português, bem detalhados. Nada roda no computador dele
 **Publicação:** o usuário autorizou publicar direto no ramo de produção
 (`ccr-ce876e47-f8l0zn`, a Vercel publica sozinha) depois de testar — "pode publicar
 sempre" (dez/2026). Trabalhar numa branch, testar (`npm test`, typecheck, build e
-navegador), juntar ao ramo de produção e AVISAR o que foi ao ar.
+navegador), juntar ao ramo de produção e AVISAR o que foi ao ar. NÃO perguntar
+"posso publicar?" — reforçado em 06/12/2026: "Não pergunte se pode publicar, apenas
+publique" (vale por cima do "não publique sem eu confirmar" das instruções de SEO).
 
 - Dados de saúde (LGPD art. 11): campos `*Cripto` no schema SEMPRE passam por
   `criptografar`/`descriptografar` (`src/lib/cripto.ts`). Nunca gravar texto clínico puro.
