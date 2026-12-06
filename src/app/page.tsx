@@ -426,7 +426,7 @@ export default async function PaginaInicial() {
 
       {/* -------------------------------------------------- RODAPÉ */}
       <footer className="border-t border-nude bg-blush/60 px-4 py-10 text-center sm:px-6">
-        <Image src="/img/logo.png" alt="" width={72} height={72} className="mx-auto h-[72px] w-[72px]" />
+        <Image src="/img/logo.png" alt="Logo Érika Dias, Psicóloga" width={512} height={504} className="mx-auto h-36 w-auto sm:h-40" />
         <p className="marca-texto mt-4 text-xs text-cacau sm:text-sm">
           <span className="whitespace-nowrap">{site.nome}</span> <span className="text-terracota">|</span>{' '}
           <span className="whitespace-nowrap">{site.profissao}</span> <span className="text-terracota">|</span>{' '}

@@ -16,10 +16,10 @@ export function CabecalhoSite() {
     <header className="sticky top-0 z-40 border-b border-nude/60 bg-creme/90 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <a href="#inicio" className="flex items-center gap-3" onClick={() => setAberto(false)}>
-          <Image src="/img/logo.png" alt="" width={44} height={44} className="h-11 w-11" />
+          <Image src="/img/monograma.png" alt="" width={259} height={356} className="h-14 w-auto" />
           <span className="leading-tight">
-            <span className="marca-texto block text-sm text-cacau">{site.nome}</span>
-            <span className="marca-texto block text-[0.62rem] text-terracota">{site.profissao}</span>
+            <span className="marca-texto block text-base text-cacau">{site.nome}</span>
+            <span className="marca-texto block text-[0.7rem] text-terracota">{site.profissao}</span>
           </span>
         </a>
 
