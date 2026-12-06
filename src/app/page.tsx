@@ -56,7 +56,8 @@ export const metadata: Metadata = {
 }
 
 // Dados estruturados (Google). schema.org não tem tipo "Psychologist": fica MedicalBusiness.
-// Sem medicalSpecialty (Psychiatric é de médico), serviços, avaliações, sameAs ou rua.
+// Sem medicalSpecialty (Psychiatric é de médico), serviços, avaliações ou rua.
+// sameAs: só perfis confirmados pelo usuário (Instagram, 06/12/2026).
 const DADOS_ESTRUTURADOS = {
   '@context': 'https://schema.org',
   '@type': 'MedicalBusiness',
@@ -71,6 +72,7 @@ const DADOS_ESTRUTURADOS = {
   areaServed: { '@type': 'City', name: 'Brasília' },
   address: { '@type': 'PostalAddress', addressLocality: 'Brasília', addressRegion: 'DF', addressCountry: 'BR' },
   knowsAbout: ['Psicologia perinatal', 'Perinatalidade', 'Gestação', 'Puerpério', 'Parentalidade'],
+  ...(site.instagram ? { sameAs: [`https://www.instagram.com/${site.instagram}/`] } : {}),
 }
 
 const AREAS = [
@@ -399,7 +401,7 @@ export default async function PaginaInicial() {
                 {site.instagram && (
                   <li>
                     Instagram:{' '}
-                    <a href={`https://instagram.com/${site.instagram}`} className="text-terracota-escuro underline" target="_blank" rel="noopener noreferrer">
+                    <a href={`https://www.instagram.com/${site.instagram}/`} className="text-terracota-escuro underline" target="_blank" rel="noopener noreferrer">
                       @{site.instagram}
                     </a>
                   </li>

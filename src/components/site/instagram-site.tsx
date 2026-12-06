@@ -14,7 +14,7 @@ type Perfil = { nome: string; linha: string; bio: string; instagram: string }
 export function InstagramSite({ feed, destaques, perfil }: { feed: PostPublico[]; destaques: PostPublico[]; perfil: Perfil }) {
   const [post, setPost] = useState<number | null>(null)
   const [story, setStory] = useState<number | null>(null)
-  const linkPerfil = perfil.instagram ? `https://instagram.com/${perfil.instagram}` : null
+  const linkPerfil = perfil.instagram ? `https://www.instagram.com/${perfil.instagram}/` : null
 
   return (
     <div className="mx-auto max-w-2xl">
@@ -27,7 +27,11 @@ export function InstagramSite({ feed, destaques, perfil }: { feed: PostPublico[]
         </span>
         <div className="min-w-0">
           <p className="font-semibold text-cacau">{perfil.instagram ? perfil.instagram : perfil.nome}</p>
-          <p className="text-sm text-tinta/80">{perfil.linha}</p>
+          <p className="text-sm text-tinta/80">
+            {/* CFP: nome + Psicóloga + CRP sempre juntos, mesmo quando o título é o @ */}
+            {perfil.instagram ? `${perfil.nome} · ` : ''}
+            {perfil.linha}
+          </p>
           <p className="mt-1 text-sm text-tinta/70">{perfil.bio}</p>
           <p className="mt-2 text-sm text-tinta/70">
             <strong className="text-cacau">{feed.length}</strong> {feed.length === 1 ? 'publicação' : 'publicações'}
