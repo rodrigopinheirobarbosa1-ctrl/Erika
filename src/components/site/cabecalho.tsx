@@ -9,9 +9,12 @@ const LINKS = [
   { href: '#atendimento', texto: 'Como funciona' },
   { href: '#sobre', texto: 'Sobre mim' },
 ]
+const INSTAGRAM = { href: '#instagram', texto: 'Instagram' }
 
-export function CabecalhoSite() {
+/** `temInstagram`: a seção da galeria só existe quando há post marcado como postado. */
+export function CabecalhoSite({ temInstagram = false }: { temInstagram?: boolean }) {
   const [aberto, setAberto] = useState(false)
+  const links = temInstagram ? [...LINKS, INSTAGRAM] : LINKS
   return (
     <header className="sticky top-0 z-40 border-b border-nude/60 bg-creme/90 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
@@ -24,13 +27,17 @@ export function CabecalhoSite() {
         </a>
 
         <nav className="hidden items-center gap-7 md:flex" aria-label="Seções do site">
-          {LINKS.map((l) => (
+          {links.map((l) => (
             <a key={l.href} href={l.href} className="text-sm text-tinta/80 transition hover:text-terracota">
               {l.texto}
             </a>
           ))}
           <a href="#agende" className="btn-site !px-5 !py-2 !text-sm">
             Agende sua consulta
+          </a>
+          {/* Discreto: o site é para pacientes; a área restrita é da psicóloga e da equipe. */}
+          <a href="/sistema" className="text-xs text-tinta/50 transition hover:text-terracota" title="Área restrita (equipe)">
+            Área restrita
           </a>
         </nav>
 
@@ -47,13 +54,16 @@ export function CabecalhoSite() {
 
       {aberto && (
         <nav id="menu-celular" className="border-t border-nude/60 bg-creme px-4 pb-5 pt-2 md:hidden" aria-label="Seções do site">
-          {LINKS.map((l) => (
+          {links.map((l) => (
             <a key={l.href} href={l.href} onClick={() => setAberto(false)} className="block border-b border-nude/50 py-3.5 text-base text-tinta">
               {l.texto}
             </a>
           ))}
           <a href="#agende" onClick={() => setAberto(false)} className="btn-site mt-4 w-full">
             Agende sua consulta
+          </a>
+          <a href="/sistema" className="mt-4 block text-center text-sm text-tinta/50 hover:text-terracota">
+            Área restrita
           </a>
         </nav>
       )}

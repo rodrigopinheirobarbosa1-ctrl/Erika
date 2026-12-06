@@ -140,13 +140,14 @@ function Secao({ id, children, className = '' }: { id: string; children: ReactNo
 
 export default async function PaginaInicial() {
   const { feed, videos, destaques } = await postsPublicados()
+  const temInstagram = feed.length > 0 || videos.length > 0 || destaques.length > 0
   return (
     <div className="site-publico">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(DADOS_ESTRUTURADOS) }} />
       <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:px-4 focus:py-2">
         Pular para o conteúdo
       </a>
-      <CabecalhoSite />
+      <CabecalhoSite temInstagram={temInstagram} />
 
       <main id="conteudo">
         {/* ---------------------------------------------------------- INÍCIO */}
@@ -350,7 +351,7 @@ export default async function PaginaInicial() {
         </Secao>
 
         {/* ----------------------------------------------- INSTAGRAM */}
-        {(feed.length > 0 || destaques.length > 0) && (
+        {temInstagram && (
           <Secao id="instagram" className="bg-white/50">
             <div className="mb-10 text-center">
               <p className="marca-texto text-xs text-terracota">Instagram</p>
