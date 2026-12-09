@@ -22,7 +22,7 @@ export function CabecalhoSite({ temInstagram = false }: { temInstagram?: boolean
           <Image src="/img/monograma.png" alt="" width={259} height={356} className="h-14 w-auto" />
           <span className="leading-tight">
             <span className="marca-texto block text-base text-cacau">{site.nome}</span>
-            <span className="marca-texto block text-[0.7rem] text-terracota">{site.profissao}</span>
+            <span className="marca-texto block text-[0.7rem] text-terracota">{site.profissao} · {site.crp}</span>
           </span>
         </a>
 
