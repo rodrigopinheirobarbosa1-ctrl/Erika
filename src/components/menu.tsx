@@ -13,6 +13,7 @@ const ITENS: Item[] = [
   { href: '/sistema/agenda', texto: 'Agenda', contador: 'lembretes', pode: veAgenda },
   { href: '/sistema/atividades', texto: 'Atividades', contador: 'atividades', pode: veAtividades },
   { href: '/sistema/instagram', texto: 'Posts do Instagram', pode: veAtividades },
+  { href: '/sistema/crescer-instagram', texto: 'Crescer no Instagram', pode: veAtividades },
   { href: '/sistema/ponte', texto: 'Chat ↔ Code', pode: vePonte },
   { href: '/sistema/pre-cadastros', texto: 'Pedidos de contato', contador: 'pedidos', pode: vePacientes },
   { href: '/sistema/pacientes', texto: 'Pacientes', pode: vePacientes },
