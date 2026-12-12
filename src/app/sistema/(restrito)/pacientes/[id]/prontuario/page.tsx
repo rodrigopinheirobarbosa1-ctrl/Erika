@@ -10,6 +10,9 @@ import { STATUS_ATENDIMENTO, TIPOS_REGISTRO } from '@/lib/rotulos'
 import { BotaoImprimir } from '@/components/botao-imprimir'
 import { MODELOS } from '@/lib/anamnese/modelo'
 import { apresentar, type Respostas } from '@/lib/anamnese/respostas'
+import { carregarEvolucao } from '@/lib/evolucao/dados'
+import { MODELOS_EVOLUCAO } from '@/lib/evolucao/modelo'
+import { mediaQueixas } from '@/lib/evolucao/respostas'
 
 /** Prontuário completo, pronto para imprimir ou salvar em PDF (direito do paciente). */
 export default async function ProntuarioCompleto({ params }: { params: Promise<{ id: string }> }) {
@@ -25,6 +28,7 @@ export default async function ProntuarioCompleto({ params }: { params: Promise<{
     },
   })
   if (!p) notFound()
+  const evolucao = await carregarEvolucao(p.id)
   await auditar({ usuario, acao: 'VISUALIZAR', entidade: 'Prontuario', entidadeId: p.id, resumo: `Abriu o prontuário completo (impressão) de ${p.nome}` })
 
   return (
@@ -96,6 +100,43 @@ export default async function ProntuarioCompleto({ params }: { params: Promise<{
           ))}
         </ol>
       </section>
+
+      {evolucao.respondidas.length > 0 && (
+        <section className="mt-6">
+          <h2 className="font-serif text-xl">Entrevistas de evolução (notas de 0 a 10, menor = menos incômodo)</h2>
+          <ol className="mt-3 space-y-3">
+            {evolucao.respondidas.map((e) => {
+              const m = MODELOS_EVOLUCAO[e.respostas.versao]
+              const notas = [
+                ...evolucao.queixas.filter((q) => e.respostas.queixas[q.id] !== undefined).map((q) => `${q.texto}: ${e.respostas.queixas[q.id]}`),
+                ...m.areas.filter((a) => e.respostas.areas[a.id] !== undefined).map((a) => `${a.rotulo}: ${e.respostas.areas[a.id]}`),
+              ]
+              const indice = mediaQueixas(e.respostas)
+              return (
+                <li key={e.id} className="break-inside-avoid border-l-2 border-stone-300 pl-3 text-sm">
+                  <p className="text-xs text-stone-500">
+                    <strong>{formatarData(e.respondidaEm)}</strong> · {e.origem === 'PACIENTE' ? 'respondida pela paciente (link)' : `na sessão, por ${e.autorNome}`}
+                    {indice !== null && ` · índice de incômodo ${indice}`}
+                  </p>
+                  <p className="mt-1">{notas.join(' · ')}</p>
+                  {e.respostas.percepcao !== null && <p>Percepção de mudança: {m.percepcao.opcoes[e.respostas.percepcao - 1]}</p>}
+                  {e.respostas.instrumentos.map((i) => (
+                    <p key={i.nome}>
+                      {i.nome}: {i.pontuacao}
+                      {i.obs && ` (${i.obs})`}
+                    </p>
+                  ))}
+                  {m.abertas.filter((a) => e.respostas.abertas[a.id]).map((a) => (
+                    <p key={a.id} className="whitespace-pre-wrap">
+                      <span className="text-stone-500">{a.rotulo}</span> {e.respostas.abertas[a.id]}
+                    </p>
+                  ))}
+                </li>
+              )
+            })}
+          </ol>
+        </section>
+      )}
     </div>
   )
 }

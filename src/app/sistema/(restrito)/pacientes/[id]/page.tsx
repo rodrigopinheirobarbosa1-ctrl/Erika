@@ -15,6 +15,9 @@ import { FinanceiroPaciente } from '@/components/financeiro-paciente'
 import { FichasAnamnese } from '@/components/fichas-anamnese'
 import { CopiarTexto } from '@/components/copiar-texto'
 import { BotaoEnviar, Formulario } from '@/components/form'
+import { carregarEvolucao } from '@/lib/evolucao/dados'
+import { mediaQueixas, proximaEntrevista, resumirSerie } from '@/lib/evolucao/respostas'
+import { EtiquetaClasse } from '@/components/evolucao'
 import { criarSalaPaciente } from '../../agenda/actions'
 import { Aviso, Cabecalho, Cartao, Dado, Etiqueta, LinkBotao } from '@/components/ui'
 
@@ -48,6 +51,9 @@ export default async function FichaPaciente({ params, searchParams }: { params: 
     db.pagamento.findMany({ where: { pacienteId: p.id }, orderBy: { data: 'desc' } }),
     db.fichaAnamnese.findMany({ where: { pacienteId: p.id }, orderBy: { criadoEm: 'desc' } }),
   ])
+  const evolucao = clinico ? await carregarEvolucao(p.id) : null
+  const indiceEvolucao = evolucao ? resumirSerie(evolucao.respondidas.map((e) => mediaQueixas(e.respostas))) : null
+  const proximaEvolucao = evolucao ? proximaEntrevista(evolucao.sessoesDesde, p.entrevistaCadaSessoes, evolucao.respondidas.length > 0) : null
   const conta = (s: string) => totais.find((t) => t.status === s)?._count ?? 0
   const podeEscrever = escreveProntuario(usuario.papel)
   const podeApagar = apagaCadastro(usuario.papel)
@@ -57,6 +63,7 @@ export default async function FichaPaciente({ params, searchParams }: { params: 
         db.atendimento.count({ where: { pacienteId: p.id } }),
         db.preCadastro.findUnique({ where: { pacienteId: p.id }, select: { id: true } }),
         db.fichaAnamnese.count({ where: { OR: [{ pacienteId: p.id }, { preCadastro: { pacienteId: p.id } }] } }),
+        db.entrevistaEvolucao.count({ where: { pacienteId: p.id } }),
       ])
     : null
 
@@ -189,6 +196,26 @@ export default async function FichaPaciente({ params, searchParams }: { params: 
 
         <FinanceiroPaciente pacienteId={p.id} sessoes={contaSessoes} pagamentos={pagamentos} aviso={aviso} />
 
+        {evolucao && indiceEvolucao && proximaEvolucao && (
+          <Cartao
+            titulo="🔒 Evolução (entrevistas periódicas)"
+            className="lg:col-span-2"
+            acao={<LinkBotao href={`/sistema/pacientes/${p.id}/evolucao`} variante="primario">Abrir evolução</LinkBotao>}
+          >
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-stone-700">
+              <span>{evolucao.queixas.filter((q) => !q.encerradaEm).length} queixa(s) acompanhada(s)</span>
+              <span>{evolucao.respondidas.length} entrevista(s)</span>
+              {indiceEvolucao.base !== null && (
+                <span className="flex items-center gap-2">
+                  Índice de incômodo: <strong className="tabular-nums">{indiceEvolucao.medidas > 1 ? `${indiceEvolucao.base} → ${indiceEvolucao.atual}` : indiceEvolucao.base}</strong>
+                  <EtiquetaClasse r={indiceEvolucao} />
+                </span>
+              )}
+            </div>
+            <p className={`mt-2 text-xs ${proximaEvolucao.hora ? 'font-medium text-amber-700' : 'text-stone-500'}`}>{proximaEvolucao.texto}</p>
+          </Cartao>
+        )}
+
         {clinico && (
           <Cartao
             titulo="🔒 Prontuário"
@@ -218,6 +245,7 @@ export default async function FichaPaciente({ params, searchParams }: { params: 
               paraApagar[1] && `${paraApagar[1]} sessão(ões) da agenda, com as mensagens enviadas`,
               pagamentos.length && `${pagamentos.length} pagamento(s)`,
               paraApagar[3] && `${paraApagar[3]} ficha(s) de anamnese`,
+              paraApagar[4] && `${paraApagar[4]} entrevista(s) de evolução, com as queixas acompanhadas`,
               paraApagar[2] && 'o pedido de contato que deu origem ao cadastro',
             ].filter((i): i is string => typeof i === 'string')}
           />

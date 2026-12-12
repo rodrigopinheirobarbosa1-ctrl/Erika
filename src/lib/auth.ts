@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation'
 import { createHmac, randomBytes } from 'node:crypto'
 import bcrypt from 'bcryptjs'
 import { db } from './db'
-import { gereUsuarios, pedeMelhorias, veAtividades, veClinico, veFinanceiro, vePacientes, vePonte, type Papel } from './permissoes'
+import { gereUsuarios, pedeMelhorias, veAtividades, veClinico, veEvolucao, veFinanceiro, vePacientes, vePonte, type Papel } from './permissoes'
 
 // Mesmo modelo de login do Mathima.
 const COOKIE = 'erika_sessao'
@@ -144,6 +144,19 @@ export async function exigirAcessoPacientes(): Promise<UsuarioLogado> {
 export async function exigirAcessoPacientesAction(): Promise<UsuarioLogado> {
   const usuario = await exigirUsuarioAction()
   if (!vePacientes(usuario.papel)) throw new Error('Seu perfil não tem acesso aos pacientes.')
+  return usuario
+}
+
+/** Telas da evolução das pacientes (só psicóloga e administrador). */
+export async function exigirEvolucao(): Promise<UsuarioLogado> {
+  const usuario = await exigirUsuario()
+  if (!veEvolucao(usuario.papel)) redirect('/sistema')
+  return usuario
+}
+
+export async function exigirEvolucaoAction(): Promise<UsuarioLogado> {
+  const usuario = await exigirUsuarioAction()
+  if (!veEvolucao(usuario.papel)) throw new Error('Seu perfil não tem acesso à evolução das pacientes.')
   return usuario
 }
 

@@ -39,14 +39,14 @@ enum Papel {
 }
 
 model Usuario {
-  id           String    @id @default(cuid())
+  id           String      @id @default(cuid())
   nome         String
-  email        String    @unique
+  email        String      @unique
   senhaHash    String
-  papel        Papel     @default(ASSISTENTE)
-  ativo        Boolean   @default(true)
+  papel        Papel       @default(ASSISTENTE)
+  ativo        Boolean     @default(true)
   ultimoAcesso DateTime?
-  criadoEm     DateTime  @default(now())
+  criadoEm     DateTime    @default(now())
   sessoes      Sessao[]
   atividades   Atividade[]
 }
@@ -150,47 +150,51 @@ enum StatusPaciente {
 }
 
 model Paciente {
-  id                   String           @id @default(cuid())
-  nome                 String
-  nomeSocial           String?
-  dataNascimento       DateTime?
-  cpf                  String?
-  telefone             String?
-  email                String?
+  id                    String               @id @default(cuid())
+  nome                  String
+  nomeSocial            String?
+  dataNascimento        DateTime?
+  cpf                   String?
+  telefone              String?
+  email                 String?
   /// Endereço (necessário para atendimento em domicílio).
-  endereco             String?
-  cidade               String?
-  profissao            String?
-  estadoCivil          String?
-  contatoEmergencia    String?
-  telefoneEmergencia   String?
+  endereco              String?
+  cidade                String?
+  profissao             String?
+  estadoCivil           String?
+  contatoEmergencia     String?
+  telefoneEmergencia    String?
   /// Responsável legal (paciente menor de idade).
-  responsavelNome      String?
-  responsavelCpf       String?
-  responsavelTelefone  String?
-  modalidade           Modalidade?
-  area                 AreaAtendimento?
+  responsavelNome       String?
+  responsavelCpf        String?
+  responsavelTelefone   String?
+  modalidade            Modalidade?
+  area                  AreaAtendimento?
   /// Gestação: data provável do parto. Puerpério: data do nascimento do bebê.
-  dataReferenciaBebe   DateTime?
-  comoConheceu         String?
+  dataReferenciaBebe    DateTime?
+  comoConheceu          String?
   /// Valor combinado por sessão (centavos) — usado no financeiro.
-  valorSessaoCentavos  Int?
+  valorSessaoCentavos   Int?
   /// Sala de videochamada fixa do paciente (todas as sessões online usam).
-  salaVideo            String?
-  status               StatusPaciente   @default(ATIVO)
-  inicioAtendimento    DateTime?
+  salaVideo             String?
+  status                StatusPaciente       @default(ATIVO)
+  inicioAtendimento     DateTime?
   /// Queixa inicial / demanda (criptografado).
-  queixaCripto         String?
+  queixaCripto          String?
   /// Observações gerais (criptografado).
-  observacoesCripto    String?
-  consentimentoLgpdEm  DateTime?
-  preCadastro          PreCadastro?
-  atendimentos         Atendimento[]
-  registros            RegistroProntuario[]
-  pagamentos           Pagamento[]
-  fichas               FichaAnamnese[]
-  criadoEm             DateTime         @default(now())
-  atualizadoEm         DateTime         @updatedAt
+  observacoesCripto     String?
+  consentimentoLgpdEm   DateTime?
+  preCadastro           PreCadastro?
+  atendimentos          Atendimento[]
+  registros             RegistroProntuario[]
+  pagamentos            Pagamento[]
+  fichas                FichaAnamnese[]
+  queixasEvolucao       QueixaEvolucao[]
+  entrevistasEvolucao   EntrevistaEvolucao[]
+  /// Sugerir nova entrevista de evolução a cada N sessões realizadas.
+  entrevistaCadaSessoes Int                  @default(4)
+  criadoEm              DateTime             @default(now())
+  atualizadoEm          DateTime             @updatedAt
 
   @@index([status, nome])
 }
@@ -210,27 +214,27 @@ enum StatusAtendimento {
 /// Uma sessão na agenda. "inicio" é o instante exato (UTC); a tela mostra e
 /// lê no horário de Brasília.
 model Atendimento {
-  id                  String              @id @default(cuid())
-  pacienteId          String
-  paciente            Paciente            @relation(fields: [pacienteId], references: [id])
-  inicio              DateTime
-  duracaoMin          Int                 @default(50)
-  modalidade          Modalidade
-  status              StatusAtendimento   @default(AGENDADO)
+  id            String               @id @default(cuid())
+  pacienteId    String
+  paciente      Paciente             @relation(fields: [pacienteId], references: [id])
+  inicio        DateTime
+  duracaoMin    Int                  @default(50)
+  modalidade    Modalidade
+  status        StatusAtendimento    @default(AGENDADO)
   /// Link da videochamada (atendimento online).
-  linkOnline          String?
+  linkOnline    String?
   /// Recado de agenda, NÃO clínico (ex.: "vem com o bebê").
-  recado              String?
+  recado        String?
   /// Valor da sessão no momento do agendamento (centavos) — base do financeiro.
-  valorCentavos       Int?
+  valorCentavos Int?
   /// Falta só entra na conta do paciente se a psicóloga marcar para cobrar.
-  cobrarFalta         Boolean             @default(false)
+  cobrarFalta   Boolean              @default(false)
   /// Agendamentos criados juntos pelo "repetir toda semana".
-  serieId             String?
-  registros           RegistroProntuario[]
-  envios              EnvioMensagem[]
-  criadoEm            DateTime            @default(now())
-  atualizadoEm        DateTime            @updatedAt
+  serieId       String?
+  registros     RegistroProntuario[]
+  envios        EnvioMensagem[]
+  criadoEm      DateTime             @default(now())
+  atualizadoEm  DateTime             @updatedAt
 
   @@index([inicio])
   @@index([pacienteId, inicio])
@@ -245,21 +249,21 @@ enum TipoRegistro {
 /// Registro do prontuário (Resolução CFP 001/2009). NUNCA é alterado nem
 /// apagado: uma correção é um novo registro RETIFICACAO apontando o original.
 model RegistroProntuario {
-  id            String              @id @default(cuid())
+  id            String               @id @default(cuid())
   pacienteId    String
-  paciente      Paciente            @relation(fields: [pacienteId], references: [id])
+  paciente      Paciente             @relation(fields: [pacienteId], references: [id])
   atendimentoId String?
-  atendimento   Atendimento?        @relation(fields: [atendimentoId], references: [id])
+  atendimento   Atendimento?         @relation(fields: [atendimentoId], references: [id])
   tipo          TipoRegistro
   /// Texto do registro (criptografado).
   textoCripto   String
   retificaId    String?
-  retifica      RegistroProntuario? @relation("Retificacoes", fields: [retificaId], references: [id])
+  retifica      RegistroProntuario?  @relation("Retificacoes", fields: [retificaId], references: [id])
   retificacoes  RegistroProntuario[] @relation("Retificacoes")
   autorId       String?
   /// Congelado: continua certo mesmo se o usuário mudar de nome.
   autorNome     String
-  criadoEm      DateTime            @default(now())
+  criadoEm      DateTime             @default(now())
 
   @@index([pacienteId, criadoEm])
   @@index([atendimentoId])
@@ -282,25 +286,25 @@ enum FormaPagamento {
 
 /// Pagamento recebido de um paciente. Nunca é apagado: erro = estorno.
 model Pagamento {
-  id             String         @id @default(cuid())
-  pacienteId     String
-  paciente       Paciente       @relation(fields: [pacienteId], references: [id])
+  id                     String         @id @default(cuid())
+  pacienteId             String
+  paciente               Paciente       @relation(fields: [pacienteId], references: [id])
   /// Dia do recebimento (meia-noite UTC).
-  data           DateTime
-  valorCentavos  Int
-  forma          FormaPagamento
+  data                   DateTime
+  valorCentavos          Int
+  forma                  FormaPagamento
   /// Quem pagou, quando não é o próprio paciente (carnê-leão pede o CPF).
-  pagadorNome    String?
-  pagadorCpf     String?
+  pagadorNome            String?
+  pagadorCpf             String?
   /// Controle: recibo já emitido no app Receita Saúde.
-  reciboEmitido  Boolean        @default(false)
+  reciboEmitido          Boolean        @default(false)
   /// "Não será emitido recibo" (cortesia, pago por empresa...), com o motivo.
   reciboDispensadoMotivo String?
-  observacao     String?
-  estornadoEm    DateTime?
-  estornoMotivo  String?
-  autorNome      String
-  criadoEm       DateTime       @default(now())
+  observacao             String?
+  estornadoEm            DateTime?
+  estornoMotivo          String?
+  autorNome              String
+  criadoEm               DateTime       @default(now())
 
   @@index([pacienteId, data])
   @@index([data])
@@ -321,20 +325,20 @@ enum CategoriaDespesa {
 
 /// Conta a pagar do consultório.
 model Despesa {
-  id             String           @id @default(cuid())
-  descricao      String
-  categoria      CategoriaDespesa
-  valorCentavos  Int
+  id            String           @id @default(cuid())
+  descricao     String
+  categoria     CategoriaDespesa
+  valorCentavos Int
   /// Dia do vencimento (meia-noite UTC).
-  vencimento     DateTime
+  vencimento    DateTime
   /// Dia em que foi paga (meia-noite UTC); vazio = em aberto.
-  pagoEm         DateTime?
-  forma          FormaPagamento?
-  observacao     String?
+  pagoEm        DateTime?
+  forma         FormaPagamento?
+  observacao    String?
   /// Despesas criadas juntas pelo "repetir todo mês".
-  serieId        String?
-  criadoEm       DateTime         @default(now())
-  atualizadoEm   DateTime         @updatedAt
+  serieId       String?
+  criadoEm      DateTime         @default(now())
+  atualizadoEm  DateTime         @updatedAt
 
   @@index([vencimento])
   @@index([pagoEm])
@@ -452,11 +456,11 @@ model Frente {
 }
 
 model Atividade {
-  id             String      @id @default(cuid())
+  id             String     @id @default(cuid())
   frenteId       String?
-  frente         Frente?     @relation(fields: [frenteId], references: [id], onDelete: SetNull)
+  frente         Frente?    @relation(fields: [frenteId], references: [id], onDelete: SetNull)
   responsavelId  String?
-  responsavel    Usuario?    @relation(fields: [responsavelId], references: [id], onDelete: SetNull)
+  responsavel    Usuario?   @relation(fields: [responsavelId], references: [id], onDelete: SetNull)
   titulo         String
   /// Como fazer: passo a passo, contatos, texto pronto.
   detalhe        String?
@@ -473,11 +477,11 @@ model Atividade {
   origemId       String?
   /// "Próximo passo" criado a partir desta atividade.
   desdobradaDeId String?
-  ordem          Int         @default(0)
-  ativo          Boolean     @default(true)
+  ordem          Int        @default(0)
+  ativo          Boolean    @default(true)
   criadoPorNome  String
-  criadoEm       DateTime    @default(now())
-  atualizadoEm   DateTime    @updatedAt
+  criadoEm       DateTime   @default(now())
+  atualizadoEm   DateTime   @updatedAt
   postagens      Postagem[]
 
   @@index([responsavelId, feitaEm, data])
@@ -545,16 +549,16 @@ enum OrigemMensagem {
 /// imagens (ex.: arte de um post). NUNCA dados de pacientes (o conector não lê
 /// nem recebe nada clínico).
 model MensagemPonte {
-  id        String          @id @default(cuid())
-  origem    OrigemMensagem
-  titulo    String
-  texto     String
+  id         String         @id @default(cuid())
+  origem     OrigemMensagem
+  titulo     String
+  texto      String
   /// Quando alguém (usuário ou Code) marcou como lida/tratada.
-  lidaEm    DateTime?
+  lidaEm     DateTime?
   /// Post criado a partir desta mensagem, se houver.
   postagemId String?
-  criadoEm  DateTime        @default(now())
-  arquivos  ArquivoPonte[]
+  criadoEm   DateTime       @default(now())
+  arquivos   ArquivoPonte[]
 
   @@index([criadoEm])
 }
@@ -615,16 +619,86 @@ model PedidoMelhoria {
 }
 
 model ArquivoPedido {
-  id        String         @id @default(cuid())
-  pedidoId  String
-  pedido    PedidoMelhoria @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  id       String         @id @default(cuid())
+  pedidoId String
+  pedido   PedidoMelhoria @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
   /// Caminho no Vercel Blob (loja privada), em pedidos/<pedidoId>/...
-  pathname  String         @unique
-  nome      String
-  tipo      String
-  tamanho   Int
-  ordem     Int            @default(0)
-  criadoEm  DateTime       @default(now())
+  pathname String         @unique
+  nome     String
+  tipo     String
+  tamanho  Int
+  ordem    Int            @default(0)
+  criadoEm DateTime       @default(now())
 
   @@index([pedidoId])
+}
+
+// ----------------------------------------------------------------------------
+// ACOMPANHAMENTO DA EVOLUÇÃO (entrevistas periódicas com notas de 0 a 10)
+// ----------------------------------------------------------------------------
+// Dados clínicos: só a psicóloga (e o administrador do sistema) veem. Textos e
+// respostas criptografados. Entrevista respondida nunca é alterada: se algo
+// saiu errado, a psicóloga "desconsidera" (fica guardada, sai dos gráficos).
+
+/// Queixa acompanhada de uma paciente. Nunca é editada nem apagada: quando
+/// deixa de fazer sentido, é "encerrada" (o histórico continua).
+model QueixaEvolucao {
+  id          String    @id @default(cuid())
+  pacienteId  String
+  paciente    Paciente  @relation(fields: [pacienteId], references: [id])
+  /// Tipo da lista de queixas comuns (src/lib/evolucao/catalogo.ts) ou "outra".
+  tipo        String
+  /// Como a paciente chama a queixa (criptografado). Ela vê este texto no link.
+  textoCripto String
+  encerradaEm DateTime?
+  criadaEm    DateTime  @default(now())
+
+  @@index([pacienteId])
+}
+
+enum OrigemEntrevista {
+  PSICOLOGA
+  PACIENTE
+}
+
+enum StatusEntrevista {
+  PENDENTE
+  RESPONDIDA
+  CANCELADA
+  DESCONSIDERADA
+}
+
+/// Uma entrevista de evolução: feita pela psicóloga na sessão, ou respondida
+/// pela paciente por um link (token aleatório, uso único, com prazo).
+model EntrevistaEvolucao {
+  id              String           @id @default(cuid())
+  pacienteId      String
+  paciente        Paciente         @relation(fields: [pacienteId], references: [id])
+  origem          OrigemEntrevista
+  status          StatusEntrevista
+  /// Versão das perguntas (src/lib/evolucao/modelo.ts).
+  modeloVersao    Int
+  token           String?          @unique
+  expiraEm        DateTime?
+  /// Respostas (JSON criptografado).
+  respostasCripto String?
+  respondidaEm    DateTime?
+  ip              String?
+  /// Motivo de ter sido desconsiderada (criptografado).
+  motivoCripto    String?
+  autorId         String?
+  /// Quem registrou (na sessão) ou gerou o link. Congelado.
+  autorNome       String
+  criadoEm        DateTime         @default(now())
+
+  @@index([pacienteId, status])
+}
+
+/// Material de apoio da psicóloga para cada tipo de queixa (texto livre dela,
+/// sem dado de paciente). Complementa as sugestões do catálogo.
+model MaterialQueixa {
+  tipo          String   @id
+  texto         String
+  atualizadoPor String
+  atualizadoEm  DateTime @updatedAt
 }

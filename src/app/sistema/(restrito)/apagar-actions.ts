@@ -57,7 +57,9 @@ export async function apagarPaciente(id: string, _e: EstadoForm, dados: FormData
   // Se um registro de prontuário surgir no meio do caminho, o próprio banco
   // recusa apagar o paciente (a ligação não é em cascata) e nada é apagado.
   // Mensagens enviadas saem junto com as sessões (onDelete: Cascade).
-  const [sessoes, pagamentos, fichas] = await db.$transaction([
+  const [entrevistas, , sessoes, pagamentos, fichas] = await db.$transaction([
+    db.entrevistaEvolucao.deleteMany({ where: { pacienteId: id } }),
+    db.queixaEvolucao.deleteMany({ where: { pacienteId: id } }),
     db.atendimento.deleteMany({ where: { pacienteId: id } }),
     db.pagamento.deleteMany({ where: { pacienteId: id } }),
     db.fichaAnamnese.deleteMany({ where: { OR: [{ pacienteId: id }, ...(preId ? [{ preCadastroId: preId }] : [])] } }),
@@ -68,6 +70,7 @@ export async function apagarPaciente(id: string, _e: EstadoForm, dados: FormData
     sessoes.count && `${sessoes.count} sessão(ões)`,
     pagamentos.count && `${pagamentos.count} pagamento(s)`,
     fichas.count && `${fichas.count} ficha(s) de anamnese`,
+    entrevistas.count && `${entrevistas.count} entrevista(s) de evolução`,
     preId && 'o pedido de contato',
   ].filter(Boolean)
   await auditar({

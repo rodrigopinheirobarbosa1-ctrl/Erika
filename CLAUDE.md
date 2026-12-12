@@ -104,6 +104,16 @@ publique" (vale por cima do "não publique sem eu confirmar" das instruções de
   ponte: `ver_pedidos_melhoria`, `ver_print_pedido` (devolve a imagem) e
   `atualizar_pedido_melhoria`. Code lê na tabela `PedidoMelhoria`; prints pela mesma rota
   `/api/mcp/<chave>/arquivo/<id>`. Ao terminar um pedido, marcar FEITO com resposta simples.
+- Evolução das pacientes (`QueixaEvolucao`/`EntrevistaEvolucao`/`MaterialQueixa`, telas
+  `/sistema/evolucao`, `/sistema/evolucao/tipos` e `/sistema/pacientes/[id]/evolucao`): só ADMIN/TOTAL
+  (`veEvolucao`; secretária NÃO vê), só ADMIN registra (`registraEvolucao`). Queixas (tipo do catálogo
+  `src/lib/evolucao/catalogo.ts`, ids fixos, + texto criptografado nas palavras da paciente) nunca são
+  editadas: encerrar. Entrevista = notas 0-10 (queixas + áreas gerais) + percepção 1-7 + abertas +
+  instrumentos, JSON criptografado, perguntas VERSIONADAS em `src/lib/evolucao/modelo.ts`; nunca alterada
+  (só "desconsiderar" com motivo). Feita na sessão ou pela paciente no link público `/evolucao/[token]`
+  (uso único, 7 dias; ela vê só o texto das queixas). Pontuação e mapa de calor em
+  `src/lib/evolucao/respostas.ts` (índice = média das queixas; melhora = queda ≥2 pts e ≥30%).
+  Apagar cadastro de teste apaga junto entrevistas e queixas.
 - Enums do Prisma: usar os nomes (`'PRESENCIAL'`), valores em CENTAVOS, datas de calendário à meia-noite UTC.
 - O repositório é PÚBLICO: nunca commitar dados reais, documentos ou chaves.
 - Divulgação de psicólogo (CFP): sempre mostrar nome + CRP; não usar depoimentos de

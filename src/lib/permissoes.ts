@@ -34,6 +34,13 @@ export const veAgenda = (p: Papel) => vePacientes(p)
  * do sistema lê (acesso total), mas não escreve.
  */
 export const escreveProntuario = (p: Papel) => p === 'ADMIN'
+/**
+ * Acompanhamento da evolução (queixas, entrevistas, mapa de calor): dado
+ * clínico, só psicóloga e administrador do sistema; a secretária não vê.
+ */
+export const veEvolucao = (p: Papel) => veClinico(p)
+/** Registrar entrevista, queixas e material de apoio: ato da psicóloga. */
+export const registraEvolucao = (p: Papel) => escreveProntuario(p)
 /** Contas a receber: ver saldos e registrar pagamentos (inclui a secretária). */
 export const registraPagamentos = (p: Papel) => vePacientes(p)
 /** Resumo do mês, despesas e relatório do carnê-leão. */

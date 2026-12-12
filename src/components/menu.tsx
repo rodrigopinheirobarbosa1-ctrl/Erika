@@ -4,7 +4,7 @@ import Image from 'next/image'
 import Link from '@/components/link'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
-import { PAPEIS, gereUsuarios, pedeMelhorias, registraPagamentos, veAgenda, veAtividades, veHistorico, vePacientes, vePonte, type Papel } from '@/lib/permissoes'
+import { PAPEIS, gereUsuarios, pedeMelhorias, registraPagamentos, veAgenda, veAtividades, veEvolucao, veHistorico, vePacientes, vePonte, type Papel } from '@/lib/permissoes'
 
 type Item = { href: string; texto: string; pode?: (p: Papel) => boolean; contador?: 'pedidos' | 'lembretes' | 'atividades' | 'melhorias' }
 
@@ -17,6 +17,7 @@ const ITENS: Item[] = [
   { href: '/sistema/ponte', texto: 'Chat ↔ Code', pode: vePonte },
   { href: '/sistema/pre-cadastros', texto: 'Pedidos de contato', contador: 'pedidos', pode: vePacientes },
   { href: '/sistema/pacientes', texto: 'Pacientes', pode: vePacientes },
+  { href: '/sistema/evolucao', texto: 'Evolução', pode: veEvolucao },
   { href: '/sistema/financeiro', texto: 'Financeiro', pode: registraPagamentos },
   { href: '/sistema/lembretes', texto: 'Lembretes', pode: veAgenda },
   { href: '/sistema/usuarios', texto: 'Usuários', pode: gereUsuarios },
