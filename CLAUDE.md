@@ -114,6 +114,13 @@ publique" (vale por cima do "não publique sem eu confirmar" das instruções de
   (uso único, 7 dias; ela vê só o texto das queixas). Pontuação e mapa de calor em
   `src/lib/evolucao/respostas.ts` (índice = média das queixas; melhora = queda ≥2 pts e ≥30%).
   Apagar cadastro de teste apaga junto entrevistas e queixas.
+- Baralhos terapêuticos (linha de baralhos, telas `/sistema/baralhos` e `/sistema/baralhos/[id]`, só
+  ADMIN/TOTAL via `veBaralhos`): conteúdo fixo em `src/lib/baralhos/` (baralho novo = arquivo novo +
+  entrada em `BARALHOS`). Um naipe por emoção (9), 7 cartas por naipe na ordem `ORDEM_TIPOS` + coringas.
+  "Pequenos Sentires" (crianças, personagens ORIGINAIS desenhados em SVG em
+  `src/components/baralho/desenhos.tsx`) e "Sentires" (adultos, só símbolos). Referência pedida: as
+  emoções da animação Divertidamente, mas só os nomes das emoções; NUNCA personagens, nomes, falas,
+  visual ou nome do filme (teste confere). Sortear na tela (sessão online) ou imprimir 6,3 x 8,8 cm.
 - Enums do Prisma: usar os nomes (`'PRESENCIAL'`), valores em CENTAVOS, datas de calendário à meia-noite UTC.
 - O repositório é PÚBLICO: nunca commitar dados reais, documentos ou chaves.
 - Divulgação de psicólogo (CFP): sempre mostrar nome + CRP; não usar depoimentos de

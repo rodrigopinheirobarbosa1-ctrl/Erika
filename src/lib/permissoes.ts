@@ -55,6 +55,8 @@ export const vePonte = (p: Papel) => acessoTotal(p)
 export const pedeMelhorias = (p: Papel) => acessoTotal(p) || p === 'ASSISTENTE'
 /** Mudar o status e responder aos pedidos de melhoria (psicóloga e administrador). */
 export const trataMelhorias = (p: Papel) => acessoTotal(p)
+/** Baralhos terapêuticos (cartas para usar na sessão): psicóloga e administrador. */
+export const veBaralhos = (p: Papel) => acessoTotal(p)
 /** Tela de usuários. */
 export const gereUsuarios = (p: Papel) => acessoTotal(p) || p === 'SUPORTE'
 

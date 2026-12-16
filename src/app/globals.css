@@ -71,6 +71,9 @@ body {
   .so-imprimir { display: block !important; }
   body { @apply bg-white; }
   main { padding: 0 !important; }
+  /* Baralhos: cartas em tamanho real, cores mantidas, sem quebrar carta entre páginas. */
+  @page { margin: 8mm; }
+  .carta-baralho { break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; border-radius: 0 !important; outline: 0.2mm dashed #bbb; }
 }
 
 /* Barrinha de progresso dos stories (galeria do Instagram no site) */

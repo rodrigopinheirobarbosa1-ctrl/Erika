@@ -1,0 +1,55 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { BARALHOS, EMOCOES, IDS_EMOCOES, ORDEM_TIPOS, todasAsCartas } from '../src/lib/baralhos'
+import { veBaralhos } from '../src/lib/permissoes'
+
+test('cada baralho tem os 9 naipes, na ordem, com 7 cartas na ordem fixa', () => {
+  for (const b of BARALHOS) {
+    assert.deepEqual(b.naipes.map((n) => n.emocao), [...IDS_EMOCOES], b.id)
+    for (const n of b.naipes) assert.deepEqual(n.cartas.map((c) => c.tipo), ORDEM_TIPOS, `${b.id}/${n.emocao}`)
+    assert.ok(b.coringas.length >= 1)
+  }
+})
+
+test('ids de carta únicos em toda a linha', () => {
+  const ids = BARALHOS.flatMap((b) => todasAsCartas(b).map((c) => c.id))
+  assert.equal(new Set(ids).size, ids.length)
+})
+
+test('infantil tem personagem em todo naipe, com nome próprio; adultos não tem personagem', () => {
+  const infantil = BARALHOS.find((b) => b.publico === 'CRIANCAS')!
+  const adultos = BARALHOS.find((b) => b.publico === 'ADULTOS')!
+  const nomes = infantil.naipes.map((n) => n.personagem?.nome)
+  for (const n of nomes) assert.ok(n, 'naipe sem personagem')
+  assert.equal(new Set(nomes).size, nomes.length)
+  // Personagem não pode se chamar como a emoção (era assim na animação de referência).
+  const emocoes = Object.values(EMOCOES).map((e) => e.nome.toLowerCase())
+  for (const n of nomes) assert.ok(!emocoes.includes(n!.toLowerCase()), n)
+  for (const n of adultos.naipes) assert.equal(n.personagem, undefined)
+})
+
+test('nada da animação de referência no texto (direitos autorais)', () => {
+  const texto = JSON.stringify(BARALHOS)
+  assert.doesNotMatch(texto, /divertidamente|inside out|riley|pixar|disney|nojinho|sala de controle|ilhas? da personalidade/i)
+})
+
+test('cartas curtas o bastante para caber no tamanho de carta de jogo', () => {
+  for (const b of BARALHOS)
+    for (const c of todasAsCartas(b)) {
+      const tam = c.texto.length + (c.extras ?? []).join('').length
+      assert.ok(tam <= 260, `${c.id} tem ${tam} caracteres`)
+      assert.ok((c.extras ?? []).length <= 3, c.id)
+    }
+})
+
+test('cores dos naipes diferentes entre si', () => {
+  const cores = Object.values(EMOCOES).map((e) => e.cor)
+  assert.equal(new Set(cores).size, cores.length)
+})
+
+test('só psicóloga e administrador veem os baralhos', () => {
+  assert.equal(veBaralhos('ADMIN'), true)
+  assert.equal(veBaralhos('TOTAL'), true)
+  assert.equal(veBaralhos('ASSISTENTE'), false)
+  assert.equal(veBaralhos('SUPORTE'), false)
+})
