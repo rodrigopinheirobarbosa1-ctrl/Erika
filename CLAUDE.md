@@ -121,6 +121,9 @@ publique" (vale por cima do "não publique sem eu confirmar" das instruções de
   `src/components/baralho/desenhos.tsx`) e "Sentires" (adultos, só símbolos). Referência pedida: as
   emoções da animação Divertidamente, mas só os nomes das emoções; NUNCA personagens, nomes, falas,
   visual ou nome do filme (teste confere). Sortear na tela (sessão online) ou imprimir 6,3 x 8,8 cm.
+  Guia de condução para quem tem dificuldade de se expressar (`guias.ts`, `GUIAS` por baralho): como
+  começar, quando trava, e por naipe perguntas fáceis / sem palavras / aprofundar; aparece ao lado da
+  carta sorteada e em "Guia para imprimir".
 - Enums do Prisma: usar os nomes (`'PRESENCIAL'`), valores em CENTAVOS, datas de calendário à meia-noite UTC.
 - O repositório é PÚBLICO: nunca commitar dados reais, documentos ou chaves.
 - Divulgação de psicólogo (CFP): sempre mostrar nome + CRP; não usar depoimentos de

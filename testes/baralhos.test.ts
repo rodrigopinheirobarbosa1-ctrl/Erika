@@ -53,3 +53,17 @@ test('só psicóloga e administrador veem os baralhos', () => {
   assert.equal(veBaralhos('ASSISTENTE'), false)
   assert.equal(veBaralhos('SUPORTE'), false)
 })
+
+test('guia de condução: todo baralho tem guia completo para os 9 naipes', async () => {
+  const { GUIAS } = await import('../src/lib/baralhos')
+  for (const b of BARALHOS) {
+    const g = GUIAS[b.id]
+    assert.ok(g, `${b.id} sem guia`)
+    assert.ok(g.comecar.length >= 3 && g.quandoTrava.length >= 5)
+    for (const e of IDS_EMOCOES) {
+      const n = g.porNaipe[e]
+      assert.ok(n.faceis.length >= 2 && n.semPalavras.length >= 2 && n.aprofundar.length >= 2, `${b.id}/${e}`)
+    }
+    assert.doesNotMatch(JSON.stringify(g), /divertidamente|inside out|riley|pixar|disney/i)
+  }
+})

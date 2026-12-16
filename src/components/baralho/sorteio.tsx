@@ -1,13 +1,24 @@
 'use client'
 
 import { useState } from 'react'
-import { EMOCOES, type IdEmocao } from '@/lib/baralhos'
+import { EMOCOES, type GuiaNaipe, type IdEmocao } from '@/lib/baralhos'
+import { GuiaDoNaipe } from './guia'
 import { CartaBaralho, type DadosCarta } from './carta'
 
 // Sorteio de carta para usar na sessão (boa para sessão online: compartilhe a
 // tela). Pode limitar a um naipe. Não repete carta até passar por todas.
 
-export function Sorteio({ cartas, nomeBaralho, infantil }: { cartas: DadosCarta[]; nomeBaralho: string; infantil: boolean }) {
+export function Sorteio({
+  cartas,
+  nomeBaralho,
+  infantil,
+  guia,
+}: {
+  cartas: DadosCarta[]
+  nomeBaralho: string
+  infantil: boolean
+  guia?: Record<IdEmocao, GuiaNaipe>
+}) {
   const [naipe, setNaipe] = useState<IdEmocao | 'todos'>('todos')
   const [atual, setAtual] = useState<DadosCarta | null>(null)
   const [vistas, setVistas] = useState<string[]>([])
@@ -56,9 +67,17 @@ export function Sorteio({ cartas, nomeBaralho, infantil }: { cartas: DadosCarta[
           {monte.length} cartas neste monte. As cartas não se repetem até todas saírem. Em sessão online, compartilhe esta tela.
         </p>
       </div>
-      <div className="flex min-h-[475px] flex-1 items-center justify-center">
+      <div className="flex min-h-[475px] flex-1 flex-col items-center justify-center gap-4 lg:flex-row lg:items-start">
         {atual ? (
-          <CartaBaralho dados={atual} nomeBaralho={nomeBaralho} infantil={infantil} grande />
+          <>
+            <CartaBaralho dados={atual} nomeBaralho={nomeBaralho} infantil={infantil} grande />
+            {atual.emocao && guia?.[atual.emocao] && (
+              <div className="max-w-sm rounded-lg bg-stone-50 p-3">
+                <p className="mb-2 text-sm font-semibold text-stone-700">Se a pessoa travar nesta carta:</p>
+                <GuiaDoNaipe emocao={atual.emocao} guia={guia[atual.emocao]} />
+              </div>
+            )}
+          </>
         ) : (
           <p className="text-sm text-stone-400">A carta sorteada aparece aqui.</p>
         )}

@@ -16,3 +16,4 @@ export function todasAsCartas(b: Baralho) {
     ...b.coringas.map((c) => ({ ...c, emocao: null as string | null })),
   ]
 }
+export * from './guias'
