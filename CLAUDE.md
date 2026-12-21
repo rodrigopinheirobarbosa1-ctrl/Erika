@@ -126,6 +126,9 @@ publique" (vale por cima do "não publique sem eu confirmar" das instruções de
   carta sorteada e em "Guia para imprimir". Logo da linha = flor de 9 pétalas (uma cor por emoção,
   `src/components/baralho/logo.tsx`); verso igual em todas as cartas (chip "Verso das cartas"). Cartas-guia da profissional
   (`carta-guia.tsx`, chip "Cartas-guia"): 1 por emoção + "Como começar" e "Quando trava", mesmo tamanho.
+  Arquivo para GRÁFICA: os 3 componentes aceitam `sangria` (px; sem borda/canto, texto ≥3 mm do corte). PDFs
+  gerados fora do app (página temporária + Playwright `page.pdf` 69x94 mm, zoom 63/63,5, depois Ghostscript
+  para CMYK e tamanho exato); 78 cartas por baralho (63 + 3 coringas + 12 guias).
 - Enums do Prisma: usar os nomes (`'PRESENCIAL'`), valores em CENTAVOS, datas de calendário à meia-noite UTC.
 - O repositório é PÚBLICO: nunca commitar dados reais, documentos ou chaves.
 - Divulgação de psicólogo (CFP): sempre mostrar nome + CRP; não usar depoimentos de

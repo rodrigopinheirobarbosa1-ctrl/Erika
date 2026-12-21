@@ -23,23 +23,41 @@ export function FlorDasEmocoes({ infantil, className = '' }: { infantil: boolean
   )
 }
 
+/**
+ * Bolinhas do verso: posições fixas (iguais em todas as cartas), só dentro da
+ * moldura e fora do miolo onde ficam a flor e o nome.
+ */
+function bolinhas(L: number, A: number, m: number): [number, number, number][] {
+  const out: [number, number, number][] = []
+  for (let i = 0; out.length < 26 && i < 400; i++) {
+    const x = m + 8 + (((i * 7919) % 997) / 997) * (L - 2 * m - 16)
+    const y = m + 8 + (((i * 104729) % 991) / 991) * (A - 2 * m - 16)
+    const miolo = (x > L * 0.12 && x < L * 0.88 && y > A * 0.18 && y < A * 0.8) || y > A - m - 30
+    if (!miolo && out.every(([a, b]) => Math.hypot(a - x, b - y) > 22)) out.push([x, y, 3 + (i % 3)])
+  }
+  return out
+}
+
 /** Verso das cartas: igual em todas as cartas do baralho. */
-export function VersoCarta({ nome, subtitulo, infantil }: { nome: string; subtitulo: string; infantil: boolean }) {
+export function VersoCarta({ nome, subtitulo, infantil, sangria }: { nome: string; subtitulo: string; infantil: boolean; sangria?: number }) {
   const escuro = !infantil
+  // Arquivo para gráfica: cresce `s` de cada lado, sem borda; moldura e texto a ~5 mm do corte.
+  const s = sangria ?? 0
+  const grafica = sangria !== undefined
+  const L = 240 + 2 * s
+  const A = 335 + 2 * s
+  const m = grafica ? s + 18 : 10
   return (
     <article
-      className="carta-baralho relative flex h-[335px] w-[240px] flex-col items-center justify-center overflow-hidden rounded-[14px] border-2 text-center"
-      style={{ backgroundColor: escuro ? '#5a3a2e' : '#FBF3EA', borderColor: escuro ? '#5a3a2e' : '#E2C9B5' }}
+      className={`carta-baralho relative flex flex-col items-center justify-center overflow-hidden text-center ${grafica ? '' : 'h-[335px] w-[240px] rounded-[14px] border-2'}`}
+      style={{ backgroundColor: escuro ? '#5a3a2e' : '#FBF3EA', borderColor: escuro ? '#5a3a2e' : '#E2C9B5', ...(grafica ? { width: L, height: A } : {}) }}
     >
       {/* Confete de bolinhas nas 9 cores, fixo (sem sorteio) para todas as cartas iguais. */}
-      <svg viewBox="0 0 240 335" className="absolute inset-0 h-full w-full" aria-hidden="true">
-        {Array.from({ length: 36 }, (_, i) => {
-          const e = IDS_EMOCOES[i % 9]
-          const x = ((i * 67) % 220) + 10
-          const y = ((i * 113) % 315) + 10
-          return <circle key={i} cx={x} cy={y} r={3 + (i % 3)} fill={EMOCOES[e].cor} opacity={escuro ? 0.35 : 0.22} />
-        })}
-        <rect x="10" y="10" width="220" height="315" rx="10" fill="none" stroke={escuro ? '#E2C9B5' : '#C9A88F'} strokeWidth="1.5" strokeDasharray="4 4" />
+      <svg viewBox={`0 0 ${L} ${A}`} className="absolute inset-0 h-full w-full" aria-hidden="true">
+        {bolinhas(L, A, m).map(([x, y, r], i) => (
+          <circle key={i} cx={x} cy={y} r={r} fill={EMOCOES[IDS_EMOCOES[i % 9]].cor} opacity={escuro ? 0.4 : 0.28} />
+        ))}
+        <rect x={m} y={m} width={L - 2 * m} height={A - 2 * m} rx="10" fill="none" stroke={escuro ? '#E2C9B5' : '#C9A88F'} strokeWidth="1.5" strokeDasharray="4 4" />
       </svg>
       <div className="relative flex flex-col items-center px-4">
         <FlorDasEmocoes infantil={infantil} className="h-32 w-32" />
@@ -50,7 +68,7 @@ export function VersoCarta({ nome, subtitulo, infantil }: { nome: string; subtit
           {subtitulo}
         </p>
       </div>
-      <p className="absolute bottom-4 text-[10px]" style={{ color: escuro ? '#E2C9B5' : '#8a6a5c' }}>
+      <p className="absolute text-[10px]" style={{ color: escuro ? '#E2C9B5' : '#8a6a5c', bottom: m + 6 }}>
         Érika Dias · Psicóloga · CRP 01/31768
       </p>
     </article>

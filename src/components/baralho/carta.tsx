@@ -11,6 +11,20 @@ export type DadosCarta = {
   personagem?: TipoPersonagem
 }
 
+/**
+ * Medidas do arquivo para gráfica: a carta cresce `s` px de cada lado (sangria)
+ * e o texto fica pelo menos ~3 mm para dentro da linha de corte.
+ */
+export function margensGrafica(s: number) {
+  const lado = s + 12
+  return {
+    cartao: { width: 240 + 2 * s, height: 335 + 2 * s } as const,
+    topo: { paddingTop: s + 8, paddingLeft: lado, paddingRight: lado } as const,
+    meio: { paddingLeft: lado, paddingRight: lado } as const,
+    base: { paddingBottom: s + 9, paddingLeft: lado, paddingRight: lado } as const,
+  }
+}
+
 export const RODAPE = 'Érika Dias · Psicóloga · CRP 01/31768'
 
 export function CartaBaralho({
@@ -18,11 +32,14 @@ export function CartaBaralho({
   nomeBaralho,
   infantil,
   grande = false,
+  sangria,
 }: {
   dados: DadosCarta
   nomeBaralho: string
   infantil: boolean
   grande?: boolean
+  /** Arquivo para gráfica: px de sangria em volta (sem borda nem canto arredondado; a gráfica corta e arredonda). */
+  sangria?: number
 }) {
   const { carta, emocao, personagem } = dados
   const e = emocao ? EMOCOES[emocao] : null
@@ -31,20 +48,21 @@ export function CartaBaralho({
   const tipo = TIPOS_CARTA[carta.tipo][infantil ? 'infantil' : 'adultos']
   const conhecer = carta.tipo === 'CONHECER'
   const tamanho = grande ? 'w-[340px] h-[475px] text-[19px]' : 'w-[240px] h-[335px] text-[14px]'
+  const g = sangria !== undefined ? margensGrafica(sangria) : null
 
   return (
     <article
-      className={`carta-baralho relative flex flex-col overflow-hidden rounded-[14px] border-2 bg-white leading-snug text-stone-800 ${tamanho}`}
-      style={{ borderColor: cor }}
+      className={`carta-baralho relative flex flex-col overflow-hidden bg-white leading-snug text-stone-800 ${g ? 'text-[14px]' : `rounded-[14px] border-2 ${tamanho}`}`}
+      style={g ? g.cartao : { borderColor: cor }}
     >
-      <header className="flex items-center justify-between px-3 py-1.5 font-semibold text-white" style={{ backgroundColor: cor }}>
+      <header className="flex items-center justify-between px-3 py-1.5 font-semibold text-white" style={{ backgroundColor: cor, ...g?.topo }}>
         <span className="uppercase tracking-wide">{e ? e.nome : 'Coringa'}</span>
         <span className="text-[0.85em] font-normal opacity-90">{tipo}</span>
       </header>
 
       <div
         className="relative flex flex-1 flex-col justify-center px-3 pb-2 pt-2"
-        style={{ backgroundColor: conhecer ? corClara : undefined, backgroundImage: conhecer ? undefined : `linear-gradient(180deg, #fff 55%, ${corClara})` }}
+        style={{ ...g?.meio, backgroundColor: conhecer ? corClara : undefined, backgroundImage: conhecer ? undefined : `linear-gradient(180deg, #fff 55%, ${corClara})` }}
       >
         {/* Desenho grande e clarinho no canto, para a carta não ficar vazia. */}
         {emocao && !conhecer && !infantil && (
@@ -86,7 +104,7 @@ export function CartaBaralho({
         )}
       </div>
 
-      <footer className="border-t px-3 py-1 whitespace-nowrap text-center text-[0.62em] text-stone-500" style={{ borderColor: corClara }}>
+      <footer className="border-t px-3 py-1 whitespace-nowrap text-center text-[0.62em] text-stone-500" style={{ borderColor: corClara, ...g?.base }}>
         {nomeBaralho} · {RODAPE}
       </footer>
     </article>

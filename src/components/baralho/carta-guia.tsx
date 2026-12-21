@@ -1,5 +1,5 @@
 import { EMOCOES, type GuiaBaralho, type IdEmocao } from '@/lib/baralhos'
-import { RODAPE } from './carta'
+import { RODAPE, margensGrafica } from './carta'
 import { Personagem, Simbolo } from './desenhos'
 import { FlorDasEmocoes } from './logo'
 
@@ -40,17 +40,21 @@ export function montarCartasGuia(guia: GuiaBaralho): DadosCartaGuia[] {
   ]
 }
 
-export function CartaGuia({ dados, nomeBaralho, infantil }: { dados: DadosCartaGuia; nomeBaralho: string; infantil: boolean }) {
+export function CartaGuia({ dados, nomeBaralho, infantil, sangria }: { dados: DadosCartaGuia; nomeBaralho: string; infantil: boolean; sangria?: number }) {
+  const g = sangria !== undefined ? margensGrafica(sangria) : null
   const e = dados.emocao ? EMOCOES[dados.emocao] : null
   const cor = e?.cor ?? '#6b4335'
   const geral = !dados.emocao
   return (
-    <article className="carta-baralho relative flex h-[335px] w-[240px] flex-col overflow-hidden rounded-[14px] border-2 bg-white leading-snug text-stone-800" style={{ borderColor: '#5a3a2e' }}>
-      <header className="flex items-center justify-between bg-[#5a3a2e] px-3 py-1.5 text-white">
+    <article
+      className={`carta-baralho relative flex flex-col overflow-hidden bg-white leading-snug text-stone-800 ${g ? '' : 'h-[335px] w-[240px] rounded-[14px] border-2'}`}
+      style={g ? g.cartao : { borderColor: '#5a3a2e' }}
+    >
+      <header className="flex items-center justify-between bg-[#5a3a2e] px-3 py-1.5 text-white" style={g?.topo}>
         <span className="text-[13px] font-semibold uppercase tracking-wide">Guia</span>
         <span className="text-[10.5px] opacity-90">para a profissional</span>
       </header>
-      <div className={`flex items-center gap-2 px-3 ${geral ? 'pt-2' : 'pt-1'}`} style={{ color: cor }}>
+      <div className={`flex items-center gap-2 px-3 ${geral ? 'pt-2' : 'pt-1'}`} style={{ color: cor, ...g?.meio }}>
         {dados.emocao ? (
           infantil ? <Personagem emocao={dados.emocao} className="h-7 w-7 shrink-0" /> : <Simbolo emocao={dados.emocao} className="h-6 w-6 shrink-0" />
         ) : (
@@ -58,7 +62,7 @@ export function CartaGuia({ dados, nomeBaralho, infantil }: { dados: DadosCartaG
         )}
         <h3 className={`font-serif font-semibold leading-tight ${geral ? 'text-[17px]' : 'text-[15px]'}`}>{dados.titulo}</h3>
       </div>
-      <div className={`flex-1 space-y-1 px-3 pb-1 pt-1 ${geral ? 'text-[10.8px]' : 'text-[9.7px] leading-[1.28]'}`}>
+      <div className={`flex-1 space-y-1 px-3 pb-1 pt-1 ${geral ? 'text-[10.8px]' : 'text-[9.7px] leading-[1.28]'}`} style={g?.meio}>
         {dados.secoes.map((s) => (
           <div key={s.titulo || 'lista'}>
             {s.titulo && (
@@ -77,7 +81,7 @@ export function CartaGuia({ dados, nomeBaralho, infantil }: { dados: DadosCartaG
           </div>
         ))}
       </div>
-      <footer className="whitespace-nowrap border-t border-stone-200 px-3 py-1 text-center text-[8.7px] text-stone-500">
+      <footer className="whitespace-nowrap border-t border-stone-200 px-3 py-1 text-center text-[8.7px] text-stone-500" style={g?.base}>
         {nomeBaralho} · {RODAPE}
       </footer>
     </article>
