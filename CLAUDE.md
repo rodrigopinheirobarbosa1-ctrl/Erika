@@ -120,7 +120,8 @@ publique" (vale por cima do "não publique sem eu confirmar" das instruções de
   "Pequenos Sentires" (crianças, personagens ORIGINAIS desenhados em SVG em
   `src/components/baralho/desenhos.tsx`) e "Sentires" (adultos, só símbolos). Referência pedida: as
   emoções da animação Divertidamente, mas só os nomes das emoções; NUNCA personagens, nomes, falas,
-  visual ou nome do filme (teste confere). Sortear na tela (sessão online) ou imprimir 6,3 x 8,8 cm.
+  visual ou nome do filme (teste confere). Tela do baralho em abas (`?aba=`): Todas as cartas (padrão, agrupadas por naipe; `?naipe=` filtra, inclui
+  coringas, cartas-guia e verso), Sortear, Guia de condução, Como usar. Imprimir 6,3 x 8,8 cm.
   Guia de condução para quem tem dificuldade de se expressar (`guias.ts`, `GUIAS` por baralho): como
   começar, quando trava, e por naipe perguntas fáceis / sem palavras / aprofundar; aparece ao lado da
   carta sorteada e em "Guia para imprimir". Logo da linha = flor de 9 pétalas (uma cor por emoção,
