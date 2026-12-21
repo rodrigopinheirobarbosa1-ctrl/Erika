@@ -62,7 +62,7 @@ export function CartaGuia({ dados, nomeBaralho, infantil, sangria }: { dados: Da
         )}
         <h3 className={`font-serif font-semibold leading-tight ${geral ? 'text-[17px]' : 'text-[15px]'}`}>{dados.titulo}</h3>
       </div>
-      <div className={`flex-1 space-y-1 px-3 pb-1 pt-1 ${geral ? 'text-[10.8px]' : 'text-[9.7px] leading-[1.28]'}`} style={g?.meio}>
+      <div className={`flex-1 space-y-1 px-3 pb-5 pt-1 ${geral ? 'text-[10.8px]' : 'text-[9.7px] leading-[1.28]'}`} style={{ ...g?.meio, ...g?.folgaBase }}>
         {dados.secoes.map((s) => (
           <div key={s.titulo || 'lista'}>
             {s.titulo && (
@@ -81,7 +81,7 @@ export function CartaGuia({ dados, nomeBaralho, infantil, sangria }: { dados: Da
           </div>
         ))}
       </div>
-      <footer className="whitespace-nowrap border-t border-stone-200 px-3 py-1 text-center text-[8.7px] text-stone-500" style={g?.base}>
+      <footer className="absolute inset-x-0 bottom-[5px] whitespace-nowrap px-3 text-center text-[8.7px] text-stone-500" style={g?.base}>
         {nomeBaralho} · {RODAPE}
       </footer>
     </article>

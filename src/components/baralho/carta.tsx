@@ -21,7 +21,9 @@ export function margensGrafica(s: number) {
     cartao: { width: 240 + 2 * s, height: 335 + 2 * s } as const,
     topo: { paddingTop: s + 8, paddingLeft: lado, paddingRight: lado } as const,
     meio: { paddingLeft: lado, paddingRight: lado } as const,
-    base: { paddingBottom: s + 9, paddingLeft: lado, paddingRight: lado } as const,
+    /** Espaço livre embaixo do conteúdo para o rodapé (que fica por cima do fundo, sem faixa). */
+    folgaBase: { paddingBottom: s + 20 } as const,
+    base: { bottom: s + 7, paddingLeft: lado, paddingRight: lado } as const,
   }
 }
 
@@ -61,8 +63,8 @@ export function CartaBaralho({
       </header>
 
       <div
-        className="relative flex flex-1 flex-col justify-center px-3 pb-2 pt-2"
-        style={{ ...g?.meio, backgroundColor: conhecer ? corClara : undefined, backgroundImage: conhecer ? undefined : `linear-gradient(180deg, #fff 55%, ${corClara})` }}
+        className="relative flex flex-1 flex-col justify-center px-3 pb-6 pt-2"
+        style={{ ...g?.meio, ...g?.folgaBase, backgroundColor: conhecer ? corClara : undefined, backgroundImage: conhecer ? undefined : `linear-gradient(180deg, #fff 55%, ${corClara})` }}
       >
         {/* Desenho grande e clarinho no canto, para a carta não ficar vazia. */}
         {emocao && !conhecer && !infantil && (
@@ -104,7 +106,7 @@ export function CartaBaralho({
         )}
       </div>
 
-      <footer className="border-t px-3 py-1 whitespace-nowrap text-center text-[0.62em] text-stone-500" style={{ borderColor: corClara, ...g?.base }}>
+      <footer className="absolute inset-x-0 bottom-[5px] whitespace-nowrap px-3 text-center text-[0.62em] text-stone-500" style={g?.base}>
         {nomeBaralho} · {RODAPE}
       </footer>
     </article>
