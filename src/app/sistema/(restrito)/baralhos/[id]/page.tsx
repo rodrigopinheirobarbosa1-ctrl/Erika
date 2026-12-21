@@ -4,6 +4,7 @@ import { exigirBaralhos } from '@/lib/auth'
 import { EMOCOES, GUIAS, TIPOS_CARTA, baralhoPorId, type IdEmocao } from '@/lib/baralhos'
 import { GuiaCompleto } from '@/components/baralho/guia'
 import { VersoCarta } from '@/components/baralho/logo'
+import { CartaGuia, montarCartasGuia } from '@/components/baralho/carta-guia'
 import { CartaBaralho, type DadosCarta } from '@/components/baralho/carta'
 import { Personagem } from '@/components/baralho/desenhos'
 import { Sorteio } from '@/components/baralho/sorteio'
@@ -20,6 +21,7 @@ export default async function VerBaralho({ params, searchParams }: { params: Pro
   const guia = GUIAS[b.id]
   const verGuia = naipe === 'guia'
   const verVerso = naipe === 'verso'
+  const verCartasGuia = naipe === 'cartas-guia'
 
   const todas: DadosCarta[] = [
     ...b.naipes.flatMap((n) =>
@@ -32,7 +34,7 @@ export default async function VerBaralho({ params, searchParams }: { params: Pro
     ...b.coringas.map((carta) => ({ carta, emocao: null })),
   ]
   const filtro = naipe && naipe in EMOCOES ? (naipe as IdEmocao) : naipe === 'coringas' ? 'coringas' : null
-  const visiveis = verGuia || verVerso ? [] : filtro ? todas.filter((c) => (filtro === 'coringas' ? c.emocao === null : c.emocao === filtro)) : todas
+  const visiveis = verGuia || verVerso || verCartasGuia ? [] : filtro ? todas.filter((c) => (filtro === 'coringas' ? c.emocao === null : c.emocao === filtro)) : todas
 
   const chip = (href: string, texto: string, ativo: boolean, cor?: string) => (
     <Link
@@ -114,11 +116,13 @@ export default async function VerBaralho({ params, searchParams }: { params: Pro
         )}
 
         <div className="flex flex-wrap gap-2">
-          {chip(`/sistema/baralhos/${b.id}`, 'Todas', !filtro)}
+          {chip(`/sistema/baralhos/${b.id}`, 'Todas', !filtro && !verGuia && !verVerso && !verCartasGuia)}
           {b.naipes.map((n) =>
             chip(`/sistema/baralhos/${b.id}?naipe=${n.emocao}`, EMOCOES[n.emocao].nome, filtro === n.emocao, EMOCOES[n.emocao].cor),
           )}
           {chip(`/sistema/baralhos/${b.id}?naipe=coringas`, 'Coringas', filtro === 'coringas')}
+          {chip(`/sistema/baralhos/${b.id}?naipe=verso`, 'Verso das cartas', verVerso)}
+          {guia && chip(`/sistema/baralhos/${b.id}?naipe=cartas-guia`, 'Cartas-guia (profissional)', verCartasGuia)}
           {guia && chip(`/sistema/baralhos/${b.id}?naipe=guia`, 'Guia para imprimir', verGuia)}
         </div>
       </div>
@@ -130,7 +134,13 @@ export default async function VerBaralho({ params, searchParams }: { params: Pro
           1 folha antes para acertar o lado.
         </p>
       )}
-      {verVerso ? (
+      {verCartasGuia && guia ? (
+        <div className="flex flex-wrap justify-center gap-4 print:gap-0">
+          {montarCartasGuia(guia).map((d) => (
+            <CartaGuia key={d.id} dados={d} nomeBaralho={b.nome} infantil={infantil} />
+          ))}
+        </div>
+      ) : verVerso ? (
         <div className="flex flex-wrap justify-center gap-4 print:gap-0">
           {Array.from({ length: 9 }, (_, i) => (
             <VersoCarta key={i} nome={b.nome} subtitulo={b.subtitulo} infantil={infantil} />

@@ -67,3 +67,15 @@ test('guia de condução: todo baralho tem guia completo para os 9 naipes', asyn
     assert.doesNotMatch(JSON.stringify(g), /divertidamente|inside out|riley|pixar|disney/i)
   }
 })
+
+test('cartas-guia: 1 por emoção + como começar + quando trava, sem passar de 5 itens nas gerais', async () => {
+  const { GUIAS } = await import('../src/lib/baralhos')
+  const { montarCartasGuia } = await import('../src/components/baralho/carta-guia')
+  for (const b of BARALHOS) {
+    const cartas = montarCartasGuia(GUIAS[b.id])
+    assert.equal(cartas.filter((c) => c.emocao).length, 9)
+    for (const c of cartas.filter((c) => !c.emocao)) assert.ok(c.secoes[0].itens.length <= 5, c.id)
+    const todosItens = cartas.filter((c) => !c.emocao).flatMap((c) => c.secoes[0].itens)
+    assert.equal(todosItens.length, GUIAS[b.id].comecar.length + GUIAS[b.id].quandoTrava.length)
+  }
+})

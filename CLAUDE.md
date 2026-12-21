@@ -124,7 +124,8 @@ publique" (vale por cima do "não publique sem eu confirmar" das instruções de
   Guia de condução para quem tem dificuldade de se expressar (`guias.ts`, `GUIAS` por baralho): como
   começar, quando trava, e por naipe perguntas fáceis / sem palavras / aprofundar; aparece ao lado da
   carta sorteada e em "Guia para imprimir". Logo da linha = flor de 9 pétalas (uma cor por emoção,
-  `src/components/baralho/logo.tsx`); verso igual em todas as cartas (chip "Verso das cartas").
+  `src/components/baralho/logo.tsx`); verso igual em todas as cartas (chip "Verso das cartas"). Cartas-guia da profissional
+  (`carta-guia.tsx`, chip "Cartas-guia"): 1 por emoção + "Como começar" e "Quando trava", mesmo tamanho.
 - Enums do Prisma: usar os nomes (`'PRESENCIAL'`), valores em CENTAVOS, datas de calendário à meia-noite UTC.
 - O repositório é PÚBLICO: nunca commitar dados reais, documentos ou chaves.
 - Divulgação de psicólogo (CFP): sempre mostrar nome + CRP; não usar depoimentos de
