@@ -1,11 +1,12 @@
 import { PEQUENOS_SENTIRES } from './pequenos-sentires'
 import { SENTIRES } from './sentires'
+import { PEQUENOS_SENTIRES_FAMILIA } from './pequenos-sentires-familia'
 import type { Baralho } from './tipos'
 
 export * from './tipos'
 
 /** A linha de baralhos. Baralho novo = novo arquivo + entrada aqui. */
-export const BARALHOS: Baralho[] = [PEQUENOS_SENTIRES, SENTIRES]
+export const BARALHOS: Baralho[] = [PEQUENOS_SENTIRES, SENTIRES, PEQUENOS_SENTIRES_FAMILIA]
 
 export const baralhoPorId = (id: string) => BARALHOS.find((b) => b.id === id)
 
@@ -17,3 +18,4 @@ export function todasAsCartas(b: Baralho) {
   ]
 }
 export * from './guias'
+export { AVISO_FAMILIA } from './pequenos-sentires-familia'

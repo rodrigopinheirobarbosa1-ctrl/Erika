@@ -44,6 +44,23 @@ export type Baralho = {
   naipes: Naipe[]
   /** Cartas sem naipe (coringas). */
   coringas: Carta[]
+  /** Nome curto no rodapé das cartas (quando o nome inteiro não cabe). */
+  nomeCurto?: string
+  /** Versão para os pais usarem em casa (verso e caixa em outra cor; cartas-guia para os pais). */
+  familia?: boolean
+  /** Ainda em revisão pela psicóloga: aparece com a etiqueta "Rascunho". */
+  rascunho?: boolean
+  /** Cartas-guia para os pais (só na versão família). */
+  guiasPais?: GuiaPais[]
+}
+
+/** Carta-guia para os pais: uma situação do dia a dia, 3 perguntas e uma dica. */
+export type GuiaPais = {
+  id: string
+  titulo: string
+  situacao: string
+  perguntas: string[]
+  dica: string
 }
 
 export const IDS_EMOCOES = ['alegria', 'tristeza', 'raiva', 'medo', 'nojo', 'ansiedade', 'inveja', 'tedio', 'vergonha'] as const

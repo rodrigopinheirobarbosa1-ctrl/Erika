@@ -130,6 +130,12 @@ publique" (vale por cima do "não publique sem eu confirmar" das instruções de
   Arquivo para GRÁFICA: os 3 componentes aceitam `sangria` (px; sem borda/canto, texto ≥3 mm do corte). PDFs
   gerados fora do app (página temporária + Playwright `page.pdf` 69x94 mm, zoom 63/63,5, depois Ghostscript
   para CMYK e tamanho exato); 78 cartas por baralho (63 + 3 coringas + 12 guias).
+  "Pequenos Sentires em família" (`pequenos-sentires-familia.ts`, `familia`/`rascunho` no Baralho): versão para
+  os pais usarem em casa, RASCUNHO até a psicóloga aprovar (aviso na tela; nada de gráfica). 48 cartas: 4 por emoção
+  copiadas do Pequenos Sentires (`ESCOLHA`, ids `psf-*`) + 12 cartas para os pais (`guiasPais`, `carta-pais.tsx`:
+  situação, 3 perguntas, dica). Sem coringas nem guia da profissional. Cor própria verde-azulada (`COR_FAMILIA`),
+  verso e prévia da caixa com "em família" e `AVISO_FAMILIA` (não é teste nem diagnóstico, não substitui
+  acompanhamento psicológico). Não mexer nos baralhos profissionais para ajustar esta versão.
 - Enums do Prisma: usar os nomes (`'PRESENCIAL'`), valores em CENTAVOS, datas de calendário à meia-noite UTC.
 - O repositório é PÚBLICO: nunca commitar dados reais, documentos ou chaves.
 - Divulgação de psicólogo (CFP): sempre mostrar nome + CRP; não usar depoimentos de
