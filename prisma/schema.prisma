@@ -702,3 +702,59 @@ model MaterialQueixa {
   atualizadoPor String
   atualizadoEm  DateTime @updatedAt
 }
+
+// ----------------------------------------------------------------------------
+// INSTAGRAM DA CAIXA DE CONVERSAS (@caixadeconversas)
+// ----------------------------------------------------------------------------
+// Fila própria, separada dos posts do perfil perinatal (Postagem). O sistema
+// publica sozinho pela API oficial da Meta, um post aprovado por horário.
+
+model PostCaixa {
+  id              String             @id @default(cuid())
+  /// Lugar na fila (menor sai primeiro).
+  ordem           Int                @default(0)
+  titulo          String
+  /// FEED | CARROSSEL | REELS
+  formato         String             @default("FEED")
+  legenda         String
+  rotuloIa        Boolean            @default(false)
+  /// Quantos arquivos o post deve ter (envio interrompido não pode sair pela metade).
+  esperados       Int                @default(1)
+  aprovado        Boolean            @default(false)
+  aprovadoEm      DateTime?
+  aprovadoPorNome String?
+  /// AGUARDANDO | PROCESSANDO | PUBLICANDO | PUBLICADO | ERRO
+  status          String             @default("AGUARDANDO")
+  /// Horário da rotina que este post usou ("AAAA-MM-DD#19"). Único: um post por horário.
+  vaga            String?            @unique
+  containerId     String?
+  mediaId         String?
+  permalink       String?
+  erro            String?
+  tentativas      Int                @default(0)
+  publicadoEm     DateTime?
+  /// ROTINA | BOTAO | MANUAL
+  comoSaiu        String?
+  criadoPorNome   String
+  criadoEm        DateTime           @default(now())
+  atualizadoEm    DateTime           @updatedAt
+  arquivos        ArquivoPostCaixa[]
+
+  @@index([status, ordem])
+}
+
+model ArquivoPostCaixa {
+  id       String    @id @default(cuid())
+  postId   String
+  post     PostCaixa @relation(fields: [postId], references: [id], onDelete: Cascade)
+  /// Ordem no carrossel (1 = capa).
+  ordem    Int       @default(0)
+  /// Caminho no Vercel Blob (loja privada).
+  pathname String    @unique
+  nome     String
+  tipo     String
+  tamanho  Int
+  criadoEm DateTime  @default(now())
+
+  @@index([postId, ordem])
+}

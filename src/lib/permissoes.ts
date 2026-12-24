@@ -57,6 +57,8 @@ export const pedeMelhorias = (p: Papel) => acessoTotal(p) || p === 'ASSISTENTE'
 export const trataMelhorias = (p: Papel) => acessoTotal(p)
 /** Baralhos terapêuticos (cartas para usar na sessão): psicóloga e administrador. */
 export const veBaralhos = (p: Papel) => acessoTotal(p)
+/** Fila do Instagram da Caixa de Conversas (publica em perfil público): psicóloga e administrador. */
+export const veCaixaInstagram = (p: Papel) => acessoTotal(p)
 /** Tela de usuários. */
 export const gereUsuarios = (p: Papel) => acessoTotal(p) || p === 'SUPORTE'
 

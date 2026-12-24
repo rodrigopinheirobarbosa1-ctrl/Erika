@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation'
 import { createHmac, randomBytes } from 'node:crypto'
 import bcrypt from 'bcryptjs'
 import { db } from './db'
-import { gereUsuarios, pedeMelhorias, veAtividades, veBaralhos, veClinico, veEvolucao, veFinanceiro, vePacientes, vePonte, type Papel } from './permissoes'
+import { gereUsuarios, pedeMelhorias, veAtividades, veBaralhos, veCaixaInstagram, veClinico, veEvolucao, veFinanceiro, vePacientes, vePonte, type Papel } from './permissoes'
 
 // Mesmo modelo de login do Mathima.
 const COOKIE = 'erika_sessao'
@@ -164,6 +164,19 @@ export async function exigirEvolucaoAction(): Promise<UsuarioLogado> {
 export async function exigirBaralhos(): Promise<UsuarioLogado> {
   const usuario = await exigirUsuario()
   if (!veBaralhos(usuario.papel)) redirect('/sistema')
+  return usuario
+}
+
+/** Instagram da Caixa de Conversas (só psicóloga e administrador). */
+export async function exigirCaixaInstagram(): Promise<UsuarioLogado> {
+  const usuario = await exigirUsuario()
+  if (!veCaixaInstagram(usuario.papel)) redirect('/sistema')
+  return usuario
+}
+
+export async function exigirCaixaInstagramAction(): Promise<UsuarioLogado> {
+  const usuario = await exigirUsuarioAction()
+  if (!veCaixaInstagram(usuario.papel)) throw new Error('Seu perfil não tem acesso ao Instagram da Caixa de Conversas.')
   return usuario
 }
 
