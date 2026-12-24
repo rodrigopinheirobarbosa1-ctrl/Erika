@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": ["gru1"],
-  "git": { "deploymentEnabled": { "caixa-instagram": false } },
+  "git": { "deploymentEnabled": { "caixa-instagram": false, "caixa-instagram-campos": false } },
   "crons": [
     { "path": "/api/cron/caixa-instagram/7", "schedule": "3 10 * * *" },
     { "path": "/api/cron/caixa-instagram/12", "schedule": "3 15 * * *" },
