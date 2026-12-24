@@ -20,7 +20,7 @@ export const PEQUENOS_SENTIRES: Baralho = {
     'Não existe resposta certa. Valide o que ela disser ("faz sentido sentir isso") antes de perguntar mais.',
     'Use as perguntinhas de baixo só se a conversa precisar de um empurrão.',
     'As cartas "Vamos brincar" podem virar tarefa para fazer em casa com a família.',
-    'O baralho é um apoio para a conversa: não é teste nem diagnóstico.',
+    'Esta caixa é um apoio para a conversa: não é teste nem diagnóstico.',
   ],
   naipes: [
     montarNaipe(
