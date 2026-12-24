@@ -53,7 +53,7 @@ export default async function VerBaralho({
     ...b.naipes.flatMap((n) => n.cartas.map((carta) => ({ carta, emocao: n.emocao, ...(n.personagem ? { personagem: n.personagem } : {}) }))),
     ...b.coringas.map((carta) => ({ carta, emocao: null })),
   ]
-  const cartasGuia = guia ? montarCartasGuia(guia) : []
+  const cartasGuia = guia ? montarCartasGuia(guia, infantil) : []
   const base = `/sistema/baralhos/${b.id}`
 
   const chip = (href: string, texto: string, ativo: boolean, cor?: string) => (
@@ -151,8 +151,8 @@ export default async function VerBaralho({
 
         {b.rascunho && (
           <p className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-            <strong>Rascunho para a Érika revisar.</strong> Este baralho ainda não foi aprovado: nada dele vai para a gráfica nem é publicado. As cartas
-            da criança foram tiradas do Pequenos Sentires (4 por emoção) e podem ser trocadas.
+            <strong>Textos aprovados pela Érika em 24/12/2026.</strong> A caixa continua como rascunho: nada dela vai para a gráfica por enquanto. As
+            cartas da criança são as mesmas do Pequenos Sentires (4 por emoção).
           </p>
         )}
 
@@ -194,7 +194,7 @@ export default async function VerBaralho({
       {aba === 'guia' && guia && (
         <section className="space-y-3">
           <h2 className="font-serif text-xl font-semibold text-cacau">{b.nome}: guia de condução da conversa</h2>
-          <GuiaCompleto guia={guia} abertos />
+          <GuiaCompleto guia={guia} infantil={infantil} abertos />
           <p className="text-xs text-stone-500">Érika Dias · Psicóloga · CRP 01/31768</p>
         </section>
       )}
@@ -221,6 +221,15 @@ export default async function VerBaralho({
               A4, margens mínimas e escala 100%. Cada carta sai com 6,3 x 8,8 cm. Para a gráfica, use os PDFs próprios (com sangria).
             </p>
           </Cartao>
+          {b.seContarAlgoSerio && (
+            <Cartao titulo="Se a criança contar algo sério">
+              <ul className="list-disc space-y-1 pl-5 text-sm text-stone-700">
+                {b.seContarAlgoSerio.map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ul>
+            </Cartao>
+          )}
           {infantil && (
             <Cartao titulo="Os personagens">
               <div className="grid gap-3 sm:grid-cols-3">

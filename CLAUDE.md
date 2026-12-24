@@ -131,11 +131,12 @@ publique" (vale por cima do "não publique sem eu confirmar" das instruções de
   gerados fora do app (página temporária + Playwright `page.pdf` 69x94 mm, zoom 63/63,5, depois Ghostscript
   para CMYK e tamanho exato); 78 cartas por baralho (63 + 3 coringas + 12 guias).
   "Pequenos Sentires em família" (`pequenos-sentires-familia.ts`, `familia`/`rascunho` no Baralho): versão para
-  os pais usarem em casa, RASCUNHO até a psicóloga aprovar (aviso na tela; nada de gráfica). 48 cartas: 4 por emoção
+  os pais usarem em casa, textos APROVADOS pela psicóloga em 24/12/2026, caixa ainda RASCUNHO (aviso na tela; nada de gráfica). 48 cartas: 4 por emoção
   copiadas do Pequenos Sentires (`ESCOLHA`, ids `psf-*`) + 12 cartas para os pais (`guiasPais`, `carta-pais.tsx`:
   situação, 3 perguntas, dica). Sem coringas nem guia da profissional. Cor própria verde-azulada (`COR_FAMILIA`),
   verso e prévia da caixa com "em família" e `AVISO_FAMILIA` (não é teste nem diagnóstico, não substitui
-  acompanhamento psicológico). Não mexer nos baralhos profissionais para ajustar esta versão.
+  acompanhamento psicológico). `seContarAlgoSerio` (o que fazer se a criança contar uma violência) sai na aba "Como usar".
+  Os textos do Pequenos Sentires foram revistos em 24/12/2026: os PDFs da gráfica de 22/12 têm os textos ANTIGOS. Não mexer nos baralhos profissionais para ajustar esta versão.
 - Instagram da Caixa de Conversas (`PostCaixa`/`ArquivoPostCaixa`, tela `/sistema/caixa-instagram`, só ADMIN/TOTAL via
   `veCaixaInstagram`; dez/2026): fila PRÓPRIA do perfil @caixadeconversas, separada de `Postagem` (perfil perinatal, que segue
   manual). Publica pela API oficial da Meta (login unificado, mesma receita do app Antes da Placa): `src/lib/caixa-instagram.ts`

@@ -86,7 +86,7 @@ test('cartas-guia: 1 por emoção + como começar + quando trava, sem passar de 
 test('em família: 48 cartas (4 por emoção, tiradas do Pequenos Sentires) + 12 para os pais', () => {
   const f = BARALHOS.find((b) => b.familia)!
   const ps = BARALHOS.find((b) => b.id === 'pequenos-sentires')!
-  assert.ok(f.rascunho, 'continua rascunho até a Érika aprovar')
+  assert.ok(f.rascunho, 'a caixa segue rascunho (nada para a gráfica) até o pedido de impressão')
   assert.deepEqual(f.naipes.map((n) => n.emocao), [...IDS_EMOCOES])
   const textosPs = new Set(todasAsCartas(ps).map((c) => c.texto))
   for (const n of f.naipes) {
@@ -100,8 +100,10 @@ test('em família: 48 cartas (4 por emoção, tiradas do Pequenos Sentires) + 12
   for (const g of pais) {
     assert.equal(g.perguntas.length, 3, g.id)
     assert.ok(g.dica && g.titulo && g.situacao, g.id)
+    // Acima de 420 a carta usa letra menor (carta-pais.tsx); acima de 560 não cabe nem assim.
     const tam = g.titulo.length + g.situacao.length + g.perguntas.join('').length + g.dica.length
-    assert.ok(tam <= 420, `${g.id} tem ${tam} caracteres`)
+    const limite = g.titulo === 'Quando procurar uma psicóloga' ? 560 : 420
+    assert.ok(tam <= limite, `${g.id} tem ${tam} caracteres`)
   }
   assert.equal(todasAsCartas(f).length + pais.length, 48)
 })

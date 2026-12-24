@@ -50,6 +50,8 @@ export type Baralho = {
   familia?: boolean
   /** Ainda em revisão pela psicóloga: aparece com a etiqueta "Rascunho". */
   rascunho?: boolean
+  /** Orientação para os pais quando a criança conta uma violência (só na versão família; vai no "Como usar"). */
+  seContarAlgoSerio?: string[]
   /** Cartas-guia para os pais (só na versão família). */
   guiasPais?: GuiaPais[]
 }
