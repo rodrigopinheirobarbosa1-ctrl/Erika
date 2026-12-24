@@ -3,7 +3,8 @@ import { exigirUsuario } from '@/lib/auth'
 import { db } from '@/lib/db'
 import { Menu } from '@/components/menu'
 import { lembretesAgora } from '@/lib/mensagens-servidor'
-import { veAtividades, vePacientes } from '@/lib/permissoes'
+import { avisosDaCaixa } from '@/lib/caixa-instagram-servidor'
+import { veAtividades, veCaixaInstagram, vePacientes } from '@/lib/permissoes'
 import { hojeLocal } from '@/lib/horario'
 import { lerData } from '@/lib/formatos'
 
@@ -23,10 +24,12 @@ export default async function LayoutRestrito({ children }: { children: React.Rea
     : 0
   // Pedidos de melhoria novos (ainda ninguém olhou): avisa o administrador do sistema, que repassa ao Claude.
   const melhorias = usuario.papel === 'TOTAL' ? await db.pedidoMelhoria.count({ where: { status: 'NOVO' } }) : 0
+  // Instagram da Caixa de Conversas: posts com erro ou conexão com problema.
+  const caixa = veCaixaInstagram(usuario.papel) ? await avisosDaCaixa() : 0
 
   return (
     <div className="flex min-h-screen flex-col bg-stone-50 lg:flex-row">
-      <Menu usuario={usuario} novosPedidos={novosPedidos} lembretes={lembretes} atividades={atividades} melhorias={melhorias} />
+      <Menu usuario={usuario} novosPedidos={novosPedidos} lembretes={lembretes} atividades={atividades} melhorias={melhorias} caixa={caixa} />
       <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
     </div>
   )

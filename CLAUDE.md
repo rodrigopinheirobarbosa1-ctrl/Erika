@@ -136,6 +136,17 @@ publique" (vale por cima do "não publique sem eu confirmar" das instruções de
   situação, 3 perguntas, dica). Sem coringas nem guia da profissional. Cor própria verde-azulada (`COR_FAMILIA`),
   verso e prévia da caixa com "em família" e `AVISO_FAMILIA` (não é teste nem diagnóstico, não substitui
   acompanhamento psicológico). Não mexer nos baralhos profissionais para ajustar esta versão.
+- Instagram da Caixa de Conversas (`PostCaixa`/`ArquivoPostCaixa`, tela `/sistema/caixa-instagram`, só ADMIN/TOTAL via
+  `veCaixaInstagram`; dez/2026): fila PRÓPRIA do perfil @caixadeconversas, separada de `Postagem` (perfil perinatal, que segue
+  manual). Publica pela API oficial da Meta (login unificado, mesma receita do app Antes da Placa): `src/lib/caixa-instagram.ts`
+  (puro), `caixa-instagram-endereco.ts` (endereço assinado) e `caixa-instagram-servidor.ts` (banco + Meta). Só aceita conectar a
+  conta `CONTA_CAIXA`. ID do app, chave e ID da configuração são colados na tela; chave e token criptografados em `Configuracao`
+  (`caixaIg*`). Rotina `/api/cron/caixa-instagram/<7|12|19>` (vercel.json, precisa da variável CRON_SECRET): em cada horário
+  LIGADO na tela sai 1 post APROVADO, na ordem da fila (`vaga` única = um por horário, sem repetir). Nada sai sem aprovação;
+  mudar legenda ou arquivo tira a aprovação. O `containerId` fica guardado para nunca publicar em dobro numa nova tentativa.
+  O Instagram só aceita JPEG e baixa de endereço público: `/midia-caixa/<id>.<prazo>.<assinatura>.jpg` (2 horas, fora de /api por
+  causa do robots.txt) converte o PNG do Blob privado na hora. Entrada: pacote .zip com `fila.json` (`esquemaPacote`), que pode
+  ser enviado de novo sem repetir nada. Legenda exige nome + Psicóloga + CRP. Erro vira número no menu.
 - Enums do Prisma: usar os nomes (`'PRESENCIAL'`), valores em CENTAVOS, datas de calendário à meia-noite UTC.
 - O repositório é PÚBLICO: nunca commitar dados reais, documentos ou chaves.
 - Divulgação de psicólogo (CFP): sempre mostrar nome + CRP; não usar depoimentos de
