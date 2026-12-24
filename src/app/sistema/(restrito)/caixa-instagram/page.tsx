@@ -221,7 +221,8 @@ export default async function CaixaInstagram({ searchParams }: { searchParams: P
             </label>
             <label className="block">
               <span className="rotulo">Chave secreta do app</span>
-              <input name="segredo" type="password" required autoComplete="off" className="campo" />
+              {/* Não é type="password": o Chrome preenchia aqui o e-mail e a senha de entrar no sistema. */}
+              <input name="segredo" type="text" required autoComplete="off" spellCheck={false} className="campo [-webkit-text-security:disc]" />
             </label>
             <label className="block">
               <span className="rotulo">ID da configuração</span>
