@@ -29,7 +29,7 @@ export function GuiaDoNaipe({ emocao, guia }: { emocao: IdEmocao; guia: GuiaNaip
   )
 }
 
-export function GuiaCompleto({ guia, abertos = false }: { guia: GuiaBaralho; abertos?: boolean }) {
+export function GuiaCompleto({ guia, infantil = false, abertos = false }: { guia: GuiaBaralho; infantil?: boolean; abertos?: boolean }) {
   return (
     <div className="space-y-4">
       <p className="text-sm text-stone-600">
@@ -38,7 +38,7 @@ export function GuiaCompleto({ guia, abertos = false }: { guia: GuiaBaralho; abe
       </p>
       <div className="grid gap-4 md:grid-cols-2">
         <Bloco titulo="Como começar" itens={guia.comecar} cor="#6b4335" />
-        <Bloco titulo="Quando a pessoa trava ou diz &quot;não sei&quot;" itens={guia.quandoTrava} cor="#6b4335" />
+        <Bloco titulo={`Quando a ${infantil ? 'criança' : 'pessoa'} trava ou diz "não sei"`} itens={guia.quandoTrava} cor="#6b4335" />
       </div>
       <div className="space-y-2">
         {(Object.keys(guia.porNaipe) as IdEmocao[]).map((e) => (

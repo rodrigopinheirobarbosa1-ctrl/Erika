@@ -4,9 +4,14 @@ import { COR_FAMILIA, FlorDasEmocoes } from './logo'
 
 // Versão "em família": carta-guia para os PAIS (uma situação do dia a dia,
 // 3 perguntas e uma dica), no mesmo tamanho das cartas (63 x 88 mm), e a
-// prévia da caixa. Rascunho para a psicóloga revisar.
+// prévia da caixa (a caixa ainda é rascunho).
+
+/** Guia com texto longo (a de quando procurar ajuda) usa letra menor, para nada passar do espaço da carta. */
+const TEXTO_LONGO = 420
+export const tamanhoGuiaPais = (g: GuiaPais) => g.titulo.length + g.situacao.length + g.perguntas.join('').length + g.dica.length
 
 export function CartaPais({ guia, numero, total }: { guia: GuiaPais; numero: number; total: number }) {
+  const longa = tamanhoGuiaPais(guia) > TEXTO_LONGO
   return (
     <article
       className="carta-baralho relative flex h-[335px] w-[240px] flex-col overflow-hidden rounded-[14px] border-2 bg-white leading-snug text-stone-800"
@@ -23,7 +28,7 @@ export function CartaPais({ guia, numero, total }: { guia: GuiaPais; numero: num
           {guia.titulo}
         </h3>
         <p className="mt-0.5 text-[11px] italic text-stone-600">{guia.situacao}</p>
-        <ol className="mt-2 space-y-1.5 text-[11.5px]">
+        <ol className={longa ? 'mt-1.5 space-y-1 text-[10px] leading-[1.28]' : 'mt-2 space-y-1.5 text-[11.5px]'}>
           {guia.perguntas.map((p, i) => (
             <li key={p} className="flex gap-1.5">
               <span
@@ -36,7 +41,7 @@ export function CartaPais({ guia, numero, total }: { guia: GuiaPais; numero: num
             </li>
           ))}
         </ol>
-        <p className="mt-auto rounded-lg px-2 py-1.5 text-[10.5px]" style={{ backgroundColor: COR_FAMILIA.fundo, color: '#2b4a47' }}>
+        <p className={`mt-auto rounded-lg px-2 ${longa ? 'py-1 text-[9.7px] leading-[1.28]' : 'py-1.5 text-[10.5px]'}`} style={{ backgroundColor: COR_FAMILIA.fundo, color: '#2b4a47' }}>
           <strong>Dica:</strong> {guia.dica}
         </p>
       </div>

@@ -5,7 +5,7 @@ import { FlorDasEmocoes } from './logo'
 
 // Cartas-guia da PROFISSIONAL: mesmo tamanho das cartas do baralho (63 x 88
 // mm), para ficarem juntas na caixa. Uma por emoção (3 degraus de perguntas)
-// + "Como começar" e "Quando a pessoa trava" (dividida em partes se precisar).
+// + "Como começar" e "Quando a pessoa (ou a criança) trava" (dividida em partes se precisar).
 
 type Secao = { titulo: string; itens: string[] }
 export type DadosCartaGuia = { id: string; titulo: string; emocao: IdEmocao | null; secoes: Secao[] }
@@ -13,7 +13,7 @@ export type DadosCartaGuia = { id: string; titulo: string; emocao: IdEmocao | nu
 /** Itens por carta nas listas gerais, para o texto caber no tamanho da carta. */
 const POR_CARTA = 5
 
-export function montarCartasGuia(guia: GuiaBaralho): DadosCartaGuia[] {
+export function montarCartasGuia(guia: GuiaBaralho, infantil = false): DadosCartaGuia[] {
   const partes = (lista: string[]) => {
     // Divide em partes do mesmo tamanho (8 itens = 4 + 4, não 5 + 3).
     const n = Math.ceil(lista.length / POR_CARTA)
@@ -26,7 +26,7 @@ export function montarCartasGuia(guia: GuiaBaralho): DadosCartaGuia[] {
   }
   return [
     ...gerais('comecar', 'Como começar', guia.comecar),
-    ...gerais('trava', 'Quando a pessoa trava', guia.quandoTrava),
+    ...gerais('trava', infantil ? 'Quando a criança trava' : 'Quando a pessoa trava', guia.quandoTrava),
     ...(Object.keys(guia.porNaipe) as IdEmocao[]).map((e) => ({
       id: `guia-${e}`,
       titulo: EMOCOES[e].nome,

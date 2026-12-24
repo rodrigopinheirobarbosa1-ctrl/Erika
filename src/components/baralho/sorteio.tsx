@@ -73,7 +73,7 @@ export function Sorteio({
             <CartaBaralho dados={atual} nomeBaralho={nomeBaralho} infantil={infantil} grande />
             {atual.emocao && guia?.[atual.emocao] && (
               <div className="max-w-sm rounded-lg bg-stone-50 p-3">
-                <p className="mb-2 text-sm font-semibold text-stone-700">Se a pessoa travar nesta carta:</p>
+                <p className="mb-2 text-sm font-semibold text-stone-700">Se a {infantil ? 'criança' : 'pessoa'} travar nesta carta:</p>
                 <GuiaDoNaipe emocao={atual.emocao} guia={guia[atual.emocao]} />
               </div>
             )}
